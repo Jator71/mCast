@@ -58,6 +58,12 @@ const STOP_ATTRIBUTE_PATTERN = /\bstop\s*=\s*(?:"([^"]*)"|'([^']*)')/;
 // The words a channel name may end with that say nothing about which channel it is.
 const TRAILING_WORDS: ReadonlySet<string> = new Set([ "channel", "east", "hd", "network", "tv", "us", "usa" ]);
 
+// The full network names Gracenote-based guides list among a local station's display names, normalized, and the network each stands for.
+const NETWORK_AFFILIATIONS: ReadonlyMap<string, string> = new Map([
+  [ "americanbroadcastingcompany", "abc" ], [ "cbstelevision", "cbs" ], [ "foxentertainment", "fox" ], [ "nationalbroadcastingcompany", "nbc" ],
+  [ "publicbroadcastingservice", "pbs" ], [ "thecwtelevision", "cw" ]
+]);
+
 const NAMED_ENTITIES: Readonly<Record<string, string>> = { amp: "&", apos: "'", gt: ">", lt: "<", quot: "\"" };
 
 /**
@@ -329,14 +335,18 @@ export function indexGuideChannels(channels: readonly XmltvChannel[]): GuideInde
       }
     }
 
-    // XMLTV generators often put the call sign or the station number among the display names, so each one is a token as well as a name.
+    // XMLTV generators often put the call sign or the station number among the display names, so each one is a token as well as a name. A local station
+    // whose display names include its network's full name also stands for the network itself, so ABC, CBS, NBC, FOX, PBS and The CW find the local affiliate.
     for(const displayName of channel.displayNames) {
 
       const normal = normalizeChannelName(displayName);
 
-      if(normal && !byName.has(normal)) {
+      for(const name of [ normal, NETWORK_AFFILIATIONS.get(normal) ?? "" ]) {
 
-        byName.set(normal, channel.id);
+        if(name && !byName.has(name)) {
+
+          byName.set(name, channel.id);
+        }
       }
 
       const token = displayName.trim().toLowerCase();

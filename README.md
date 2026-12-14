@@ -159,7 +159,8 @@ Chromium. Both settings take effect when Chrome next starts (restart the contain
   and **Refresh** downloads one now. A failed download keeps the last good copy. mCast ships no guide and fetches none on its own: add only guide data you are
   allowed to use.
 - **Matching:** each channel matches automatically, in this order: an XMLTV channel id equal to the channel's key, its Gracenote station ID (including
-  Schedules Direct style `I<station id>` ids), then its name. Where two sources match, the higher one in the list wins. In the channel table you can pick a
+  Schedules Direct style `I<station id>` ids), then its name. ABC, CBS, NBC, FOX, PBS and The CW match the local affiliate
+  whose display names include the network's full name ("NATIONAL BROADCASTING COMPANY" and so on). Where two sources match, the higher one in the list wins. In the channel table you can pick a
   guide channel yourself, choose **No guide**, or go back to **Use Auto**.
 - **Players:** once a source is added, both playlists name the guide in their header (`url-tvg` and `x-tvg-url`) and give each matched channel
   `tvg-id="<channel key>"`, which is the channel id in `/epg.xml`. Jellyfin, Emby and most IPTV players pick it up from the playlist; in Plex or Channels DVR,

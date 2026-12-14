@@ -36,7 +36,7 @@ describe("XMLTV reading", () => {
     assert.equal(summary.programmeCount, 3);
     assert.deepEqual(summary.channels.map((channel) => channel.id), [ "ESPN.us", "I10179.json.schedulesdirect.org", "amc" ]);
     assert.deepEqual(summary.channels[0]?.displayNames, [ "ESPN", "32645" ]);
-    assert.equal(summary.channels[0]?.icon, "http://x/espn.png");
+    assert.equal(summary.channels[0].icon, "http://x/espn.png");
     assert.equal(summary.channels[2]?.displayNames[0], "A&E");
   });
 
@@ -69,6 +69,23 @@ describe("channel matching", () => {
     assert.equal(matchGuideChannel({ key: "food", stationId: "1017" }, index), null, "a station id is matched as a whole token only");
     assert.equal(matchGuideChannel({ key: "foodnet", name: "Food Network" }, index), "I10179.json.schedulesdirect.org");
     assert.equal(matchGuideChannel({ key: "espn2", name: "ESPN2" }, index), null);
+  });
+});
+
+describe("local network affiliates", () => {
+
+  test("a local station listing its network's full name matches the network's channel", () => {
+
+    const index = indexGuideChannels([
+      { displayNames: [ "WGALDT", "8.1 WGALDT", "NATIONAL BROADCASTING COMPANY", "8.1" ], icon: "", id: "25544" },
+      { displayNames: [ "WHPDT", "21.1 WHPDT", "CBS TELEVISION NETWORK", "21.1" ], icon: "", id: "30783" },
+      { displayNames: [ "WHPDT3", "21.3 WHPDT3", "THE CW TELEVISION NETWORK", "21.3" ], icon: "", id: "97889" }
+    ]);
+
+    assert.equal(matchGuideChannel({ key: "nbc", name: "NBC" }, index), "25544");
+    assert.equal(matchGuideChannel({ key: "cbs", name: "CBS" }, index), "30783");
+    assert.equal(matchGuideChannel({ key: "cw", name: "CW" }, index), "97889");
+    assert.equal(matchGuideChannel({ key: "abc", name: "ABC" }, index), null);
   });
 });
 
