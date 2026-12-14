@@ -7,7 +7,7 @@
 
 import type { OverviewFacts, OverviewService } from "./overviewFacts.shared.ts";
 import { describe, test } from "node:test";
-import { renderAttentionRows, renderGetStarted, renderOverviewStatus, renderSystemFacts } from "./overview.shared.ts";
+import { renderAttentionRows, renderGetStarted, renderSystemFacts } from "./overview.shared.ts";
 import type { LoginAlertView } from "../loginAlert.shared.ts";
 import type { OverviewView } from "./overview.shared.ts";
 import type { SystemStatus } from "../../../streaming/statusEmitter.shared.ts";
@@ -114,7 +114,7 @@ describe("the System card and Needs attention's update row", () => {
 
 describe("the Overview's sentences whose words agree with a count", () => {
 
-  /* The status line, Get started's login step and the System card's services fact each choose their words by a count, and the captures render the Overview of a
+  /* Get started's login step and the System card's services fact each choose their words by a count, and the captures render the Overview of a
    * fresh data directory alone, so each sentence is read here at one and at two. Get started shows while it is not done, with setup completed so the services
    * step holds, and the System card reads the same facts.
    */
@@ -136,19 +136,12 @@ describe("the Overview's sentences whose words agree with a count", () => {
     return { ...FACTS, getStartedDone: false, services: [...services], sitesNeedingLogin: [...sitesNeedingLogin] };
   };
 
-  // The status line's title, the words beneath Get started's login step, and the System card's services fact, each read from the markup that holds it.
-  const statusTitle = (view: OverviewView): string => /<h2 class="overview-status-title">([^<]*)<\/h2>/.exec(renderOverviewStatus(view))?.[1] ?? "";
+  // The words beneath Get started's login step, and the System card's services fact, each read from the markup that holds it.
   const loginStepWords = (facts: OverviewFacts): string => {
 
     return /Log in to your services<\/span><span class="overview-row-sub">([^<]*)<\/span>/.exec(renderGetStarted(facts))?.[1] ?? "";
   };
   const servicesFact = (facts: OverviewFacts): string => /<dt>Services<\/dt><dd><a href="[^"]*">([^<]*)<\/a><\/dd>/.exec(renderSystemFacts(viewOf(facts)))?.[1] ?? "";
-
-  test("the status line counts the things that need attention", () => {
-
-    assert.equal(statusTitle(viewOf(FACTS, 1)), "1 thing needs your attention");
-    assert.equal(statusTitle(viewOf(FACTS, 2)), "2 things need your attention");
-  });
 
   test("Get started's login step names the chosen services that still need a login", () => {
 

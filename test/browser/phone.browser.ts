@@ -1391,7 +1391,7 @@ describe("the page at a phone's width in Chrome", () => {
 
     assert.equal(await row.page.$$eval("#streams-tbody .stream-row", (rows) => rows.length), streams.length, "precondition: the streams table holds each stream");
     assert.equal(await row.page.$$eval("#streams-tbody .details-source", (lines) => lines.length), 2, "precondition: a stream's details list the sources it tried");
-    found.push(...(await measure(row, measured, { clearOfTabBar: false, selectors: [ "#overview-status", "#overview-get-started", "#overview-attention",
+    found.push(...(await measure(row, measured, { clearOfTabBar: false, selectors: [ "#overview-get-started", "#overview-attention",
       "#panel-overview .overview-section" ] })).map((finding) => "Overview: " + finding));
     found.push(...await apart(row, "Overview", "#login-alert-lines .login-alert-row"));
     found.push(...await apart(row, "Overview", "#streams-tbody .stream-row"));

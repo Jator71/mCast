@@ -30,19 +30,8 @@ export function generateOverviewStyles(): string {
 
   return [
 
-    // The tab opens on its status line, so the panel's title, which names the tab, stays for a screen reader and is not drawn.
+    // The tab opens on its cards, so the panel's title, which names the tab, stays for a screen reader and is not drawn.
     "#" + panelIdOf(MAIN_TAB_GROUP, "overview") + " > .tab-title { " + SCREEN_READER_ONLY + " }",
-
-    /* The status line leads the tab: its round glyph, a check in the success's text color on the success's disc while nothing needs attention and the
-     * warning's mark while something does, beside the line's title at the page step and beneath it the streams, Chrome and the running time in the secondary
-     * text. It takes the focus a Hide hands it without drawing a ring, since nothing in it acts.
-     */
-    "#overview-status:focus { outline: none; }",
-    ".overview-status { display: flex; align-items: center; gap: 16px; margin: 4px " + PANEL_BLOCK_INSET + " 28px; }",
-    ".overview-status > .overview-glyph { width: 46px; height: 46px; font-size: var(--type-title); }",
-    ".overview-status-ok > .overview-glyph { background: var(--glyph-success); color: var(--status-success-text); }",
-    ".overview-status-title { margin: 0; color: var(--text-heading); font-size: var(--type-page); font-weight: 700; letter-spacing: -0.022em; line-height: 1.15; }",
-    ".overview-status-line { margin: 4px 0 0; color: var(--text-secondary); }",
 
     // A round glyph beside a row's words, in the accent's tint for news and the warning's colors for a fault, its character drawn bold.
     ".overview-glyph { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-weight: 700; }",
@@ -61,6 +50,9 @@ export function generateOverviewStyles(): string {
     ".overview-head h2 { display: inline-block; padding: 1px 10px; border-right: 3px solid var(--dashboard-bracket); " +
       "border-left: 3px solid var(--dashboard-bracket); border-radius: 8px; font-size: 20px; font-weight: 700; line-height: 1.25; }",
     ".overview-head { align-items: center; }",
+    // mCast: the Dashboard has no status line, so the first row of cards starts near the top, and a Hide's focus lands on its first heading without a ring.
+    "#overview-streams-title:focus { outline: none; }",
+    ".overview-grid > .overview-column > .overview-section:first-child > .overview-head { margin-top: 8px; }",
     ".overview-head > :not(h2) { margin-left: auto; color: var(--text-secondary); font-size: var(--type-control); }",
 
     /* A card's row: its glyph or step mark, its title above the line beneath it, and its acts at its end, rows set apart by the hairline. Needs attention holds
@@ -199,7 +191,7 @@ export function generateOverviewStyles(): string {
      * line of its own and wraps there, the running time and the clients following it. A stream's details stand under the row at the name's edge, each fact on a
      * line of its own.
      */
-    MEDIA.phone + " { .overview-status-title { font-size: 1.4375rem; } .overview-head { margin-top: 26px; } " +
+    MEDIA.phone + " { .overview-head { margin-top: 26px; } " +
       ".overview-row { flex-wrap: wrap; } .overview-row-text { flex: 1 1 calc(100% - 60px); } .overview-row-acts { margin-left: 46px; } " +
       "#login-alert-lines .login-alert-row { flex-wrap: wrap; } " +
       ".streams-table, .streams-table > tbody { display: block; } " +

@@ -103,6 +103,7 @@ export const CHANNELS_SUBTABS = [
 
   { id: "channels", label: "Channels" },
   { id: "services", label: "Services" },
+  { id: "guide", label: "Guide" },
   { id: "custom-profiles", label: "Custom Profiles" }
 ] as const satisfies readonly TabEntry[];
 

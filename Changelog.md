@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 mCast (called ManorCast before 0.2.4) is numbered on its own, by generation: 0.1 was the private fork of PrismCast 1.14, and 0.2 is this public fork of PrismCast 2.0.1. The 1.x and 2.x
 entries below the mCast and ManorCast ones are HJD's, for the PrismCast releases mCast is built on.
 
+## 0.3.0 (2026-12-14)
+  * New: **guide data**. A new **Channels > Guide** tab imports XMLTV guide data from URLs (`.xml` or `.xml.gz`) or uploaded files, refreshes URL sources every 6, 12, 24 or 48 hours, and serves one merged guide at `/epg.xml`. mCast includes no guide provider: you add the sources you're allowed to use.
+  * New: each channel matches a guide channel automatically by its key, its Gracenote station ID (including Schedules Direct `I<id>` ids) or its name. In the Guide tab's channel table you can pick a guide channel by hand, turn a channel's guide off, or go back to automatic. Where two sources list the same channel, the higher source wins, and **↑**/**↓** change the order.
+  * New: with a guide source added, the HLS and MPEG-TS playlists name the guide in their header (`url-tvg`, `x-tvg-url`) and tag each matched channel with `tvg-id`, so Jellyfin, Emby and IPTV players find the guide on their own. Playlist Links on the Dashboard lists the XMLTV guide link too.
+  * Change: the Dashboard no longer shows the "mCast is running normally" status line. Anything that needs attention is still listed in the Needs Attention card, and the running time is in the System card.
+
 ## 0.2.13 (2026-12-14)
   * Change: new mCast logo, in the same style as eezeTV and Sportscast: a TV on two angled feet with a yellow live broadcast on screen, and an "mCast" wordmark with the "m" in white and "Cast" in yellow. It replaces the prism "m" in the web UI's logo and favicons, the Apple touch and installable app icons, the README, and `branding/` (`mcast-icon*.svg` replace `mcast-m-*.svg`).
 

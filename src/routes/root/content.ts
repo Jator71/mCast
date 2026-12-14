@@ -15,6 +15,7 @@ import { LOG_LEVEL_FILTERS } from "../endpoints/logs.shared.ts";
 import type { Markup } from "../../utils/index.ts";
 import { PROFILE_DIALOG_IDS } from "../config/profiles.shared.ts";
 import type { TabBarDescription } from "../kit/pageWrapper.ts";
+import { generateGuidePanel } from "./guidePanel.ts";
 import { generateWizardModal } from "../kit/components.ts";
 import { getEnvOverrides } from "../../config/settings/userConfig.ts";
 
@@ -126,6 +127,9 @@ export function generateChannelsTabContent(): Markup {
 
     // Services subtab panel. The section outlives each panel the server answers a write with, because the list control's listeners are delegated on it.
     generateTabPanel(CHANNELS_SUBTAB_BAR, "services", joinMarkup([ "<div class=\"section\">", generateServicesPanel(), "</div>" ], "\n")),
+
+    // mCast: the Guide subtab panel, its sources and channel table written by the page from the guide's state.
+    generateTabPanel(CHANNELS_SUBTAB_BAR, "guide", joinMarkup([ "<div class=\"section\">", generateGuidePanel(), "</div>" ], "\n")),
 
     // Custom Profiles subtab panel.
     generateTabPanel(CHANNELS_SUBTAB_BAR, "custom-profiles", joinMarkup([ "<div class=\"section\">", generateCustomProfilesPanel(), "</div>" ], "\n")),

@@ -405,3 +405,21 @@ export function getTuneHistoryFilePath(): string {
 
   return path.join(getDataDir(), "tune-history.json");
 }
+
+/**
+ * Returns the folder mCast keeps its guide data in: each source's last download and the merged guide it serves.
+ * @returns The absolute path to the guide folder inside the data directory.
+ */
+export function getGuideDirectory(): string {
+
+  return path.join(getDataDir(), "guide");
+}
+
+/**
+ * Returns the path to the guide settings file: the guide sources, the refresh interval and each channel's guide pick.
+ * @returns The absolute path to guide.json inside the data directory.
+ */
+export function getGuideFilePath(): string {
+
+  return path.join(getDataDir(), "guide.json");
+}

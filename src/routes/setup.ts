@@ -10,6 +10,7 @@ import { setupCdpEndpoint } from "./endpoints/cdp.ts";
 import { setupChannelsEndpoint } from "./endpoints/channels.ts";
 import { setupConfigEndpoint } from "./config/setup.ts";
 import { setupDebugEndpoint } from "./endpoints/debug.ts";
+import { setupGuideEndpoint, setupGuideFeedEndpoint } from "./endpoints/guide.ts";
 import { setupHLSRoutes } from "./endpoints/hls.ts";
 import { setupHealthEndpoint } from "./endpoints/health.ts";
 import { setupLogsEndpoint } from "./endpoints/logs.ts";
@@ -42,6 +43,7 @@ export function setupRoutes(app: Express): void {
   setupMpegTsRoutes(app);
   setupPlayEndpoint(app);
   setupPlaylistEndpoint(app);
+  setupGuideFeedEndpoint(app);
   setupPrerollRoutes(app);
 
   app.use(writeProtectiveHeaders);
@@ -52,6 +54,7 @@ export function setupRoutes(app: Express): void {
   setupChannelsEndpoint(app);
   setupConfigEndpoint(app);
   setupDebugEndpoint(app);
+  setupGuideEndpoint(app);
   setupHealthEndpoint(app);
   setupLogsEndpoint(app);
   setupServicesEndpoint(app);

@@ -173,6 +173,53 @@ export function generateServicesStyles(): string {
     // The pack dialogs: Select all over the profiles, and below them a box and its words with the hint under the words.
     ".export-section-header { margin-bottom: 10px; }",
     ".export-divider { margin-top: 14px; }",
-    ".export-hint { margin: 4px 0 0 28px; color: var(--text-secondary); font-size: var(--type-hint); }"
+    ".export-hint { margin: 4px 0 0 28px; color: var(--text-secondary); font-size: var(--type-hint); }",
+
+    /* mCast's Guide subtab: its lede, then its three sections under the Dashboard's title chips, each a card: the guide link, the sources with the add row
+     * beneath them, and the channel table with its filter. A source's row holds its name, kind, where it comes from and what it lists, its acts at its end.
+     */
+    ".guide-panel { max-width: 1100px; }",
+    ".guide-intro { margin: 0 0 4px; }",
+    ".guide-section .overview-head { margin-top: 24px; }",
+    ".guide-card { padding: 14px 18px; }",
+    ".guide-note { margin: 10px 0 0; color: var(--text-secondary); font-size: var(--type-control); }",
+    ".guide-address-row { display: flex; align-items: center; gap: 10px; }",
+    ".guide-address { flex: 1; min-width: 0; overflow: hidden; padding: 6px 10px; border-radius: 6px; background: var(--surface-quiet); text-overflow: ellipsis; " +
+      "white-space: nowrap; }",
+    ".guide-refresh select { margin-left: 6px; }",
+    ".guide-source { display: flex; align-items: center; gap: 12px; padding: 10px 0; }",
+    ".guide-source + .guide-source { border-top: 1px solid var(--border-hairline); }",
+    ".guide-source-text { display: grid; flex: 1; grid-template-columns: auto 1fr; gap: 2px 10px; min-width: 0; }",
+    ".guide-source-name { color: var(--text-heading); font-weight: 600; }",
+    ".guide-source-kind { justify-self: start; padding: 0 8px; border-radius: 999px; background: var(--surface-accent); color: var(--text-accent); " +
+      "font-size: var(--type-hint); font-weight: 600; line-height: 1.6; }",
+    ".guide-source-where, .guide-source-status { grid-column: 1 / -1; overflow: hidden; color: var(--text-secondary); font-size: var(--type-control); " +
+      "text-overflow: ellipsis; white-space: nowrap; }",
+    ".guide-source-error { color: var(--status-error-text); }",
+    ".guide-source-acts { display: flex; flex: none; gap: 6px; }",
+    ".guide-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-hairline); }",
+    ".guide-input { padding: 6px 10px; border: 1px solid var(--border-default); border-radius: 6px; background: var(--surface-card); color: var(--text-primary); " +
+      "font: inherit; font-size: var(--type-control); }",
+    ".guide-input-name { width: 180px; }",
+    ".guide-input-url { flex: 1; min-width: 240px; }",
+    ".guide-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }",
+    ".guide-filter-row .guide-input { width: 260px; }",
+    ".guide-unmatched { color: var(--text-secondary); font-size: var(--type-control); }",
+    ".guide-table-scroll { max-height: 620px; margin-top: 12px; overflow: auto; }",
+    ".guide-table { width: 100%; border-collapse: collapse; }",
+    ".guide-table th { position: sticky; top: 0; padding: 8px 10px; background: var(--surface-card); color: var(--text-secondary); font-size: var(--type-hint); " +
+      "font-weight: 600; text-align: left; text-transform: uppercase; }",
+    ".guide-table td { padding: 6px 10px; border-top: 1px solid var(--border-hairline); vertical-align: middle; }",
+    ".guide-table td:nth-child(2) { width: 55%; }",
+    ".guide-table td:nth-child(3) { white-space: nowrap; }",
+    ".guide-pick { width: 100%; }",
+    ".guide-channel-name { display: block; color: var(--text-heading); font-weight: 600; }",
+    ".guide-channel-key { display: block; color: var(--text-secondary); font-size: var(--type-hint); }",
+    ".guide-match { display: inline-block; padding: 0 9px; border-radius: 999px; font-size: var(--type-hint); font-weight: 600; line-height: 1.7; }",
+    ".guide-match-auto { background: var(--status-success-bg); color: var(--status-success-text); }",
+    ".guide-match-manual { background: var(--surface-accent); color: var(--text-accent); }",
+    ".guide-match-none { background: var(--surface-quiet); color: var(--text-secondary); }",
+    ".guide-match-unmatched { background: var(--status-warning-bg); color: var(--status-warning-text); }",
+    ".guide-empty { margin: 0; padding: 10px 0; color: var(--text-secondary); text-align: center; }"
   ].join("\n");
 }

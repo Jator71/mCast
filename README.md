@@ -95,6 +95,7 @@ To publish a release: set `version` in `package.json`, add its entry at the top 
 | Capture screen | every stream is a tab in one shared Chrome window | optional dedicated screen per tuner (`MANORCAST_TUNERS`), see below |
 | Frame rate | one setting for every channel | each channel's source rate is learned, and the channel captures at 30 or 60 fps to match |
 | Browser identity | Chrome's own (Linux in Docker) | Windows Chrome on sites that need it (`MANORCAST_BROWSER_IDENTITY`), see below |
+| Guide data | Gracenote station IDs for Channels DVR | also imported XMLTV, merged and served at `GET /epg.xml`, see below |
 
 Environment variables keep their `PRISMCAST_` names (`PRISMCAST_DATA_DIR` and so on), and many log lines and help pages still say PrismCast. That is on
 purpose: it keeps merges from PrismCast small.
@@ -149,6 +150,22 @@ Set it in **Settings → Chrome → Browser Identity** (or `MANORCAST_BROWSER_ID
 Windows is not the default for every site because a site that believes it is talking to Windows may ask for things Linux Chrome cannot give it (such as
 a stricter Widevine level), and channels that play today should keep playing. The Docker image already runs Google Chrome, with Google's Widevine, not
 Chromium. Both settings take effect when Chrome next starts (restart the container).
+
+## Guide data (XMLTV)
+
+**Channels > Guide** imports XMLTV guide data and serves it as one guide at `http://<host>:5589/epg.xml` (also `/guide.xml`).
+
+- **Sources:** add an XMLTV URL (plain `.xml` or gzipped `.xml.gz`) or upload a file. URL sources refresh every 6, 12, 24 or 48 hours (12 by default),
+  and **Refresh** downloads one now. A failed download keeps the last good copy. mCast ships no guide and fetches none on its own: add only guide data you are
+  allowed to use.
+- **Matching:** each channel matches automatically, in this order: an XMLTV channel id equal to the channel's key, its Gracenote station ID (including
+  Schedules Direct style `I<station id>` ids), then its name. Where two sources match, the higher one in the list wins. In the channel table you can pick a
+  guide channel yourself, choose **No guide**, or go back to **Use Auto**.
+- **Players:** once a source is added, both playlists name the guide in their header (`url-tvg` and `x-tvg-url`) and give each matched channel
+  `tvg-id="<channel key>"`, which is the channel id in `/epg.xml`. Jellyfin, Emby and most IPTV players pick it up from the playlist; in Plex or Channels DVR,
+  add the `/epg.xml` link as the XMLTV guide source.
+
+Settings are in `guide.json` in the data folder, and each source's last download is in `guide/`.
 
 ## Adaptive frame rate
 
