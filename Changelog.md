@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 mCast (called ManorCast before 0.2.4) is numbered on its own, by generation: 0.1 was the private fork of PrismCast 1.14, and 0.2 is this public fork of PrismCast 2.0.1. The 1.x and 2.x
 entries below the mCast and ManorCast ones are HJD's, for the PrismCast releases mCast is built on.
 
+## 0.2.13 (2026-12-14)
+  * Change: new mCast logo, in the same style as eezeTV and Sportscast: a TV on two angled feet with a yellow live broadcast on screen, and an "mCast" wordmark with the "m" in white and "Cast" in yellow. It replaces the prism "m" in the web UI's logo and favicons, the Apple touch and installable app icons, the README, and `branding/` (`mcast-icon*.svg` replace `mcast-m-*.svg`).
+
 ## 0.2.12 (2026-12-14)
   * Fix: a dedicated-screen tuner could fail to start with "Missing X server to start the headful browser", so the stream played in the shared window. When a tuner restarted to pick up the main Chrome's latest logins, mCast started the new virtual display while the old one was still shutting down. The old display's socket was still there, so Chrome launched against a display that was going away, and the new display quit because the old one still held it. A tuner now waits for its old display to exit (killing it after 3 seconds), clears any lock or socket an earlier run left behind, and starts Chrome only once an X server answers on the display. A Chrome that still can't reach the display gets one more try.
   * Fix: after a tuner failed to start, the log also said "none is free", which was wrong. That warning now appears only when every tuner is busy.
