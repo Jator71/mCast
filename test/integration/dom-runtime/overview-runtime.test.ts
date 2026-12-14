@@ -54,7 +54,7 @@ function dispatch(type: string, data: unknown): string {
 
 describe("the Overview's live cards", () => {
 
-  test("Needs attention lists a setting waiting on a restart, an available update and a service that needs a login, and the status line counts them", async () => {
+  test("Needs attention lists a setting waiting on a restart, an available update and a service that needs a login in its card", async () => {
 
     await using ctx = await openLandingPage();
     const facts: OverviewFacts = { ...FIRST_RUN, getStartedDone: true, restartPending: [{ label: "Port", path: "server.port" }], update: "1.1.0" };
@@ -68,7 +68,6 @@ describe("the Overview's live cards", () => {
     assert.match(rows, /Port\./, "naming the setting by its label");
     assert.match(rows, /mCast v1\.1\.0 is available/, "the update has its row");
     assert.equal(ctx.evaluate("document.querySelectorAll('#login-alert-lines .login-alert-row').length"), 1, "the login has its line");
-    assert.match(String(ctx.evaluate("document.getElementById('overview-status').textContent")), /3 things need your attention/, "the status line counts all three");
   });
 
   test("What's new opened from Needs attention's update row closes onto the row's new What's new after a facts event writes the row again, not onto the bar's " +

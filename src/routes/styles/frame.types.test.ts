@@ -20,7 +20,7 @@ describe("the tab selection selectors' types", () => {
 
     // The group as the page's tab model takes it, and an id read at runtime, as the page reads one from its markup or its root element.
     const group: TabGroup = CHANNELS_SUBTAB_GROUP;
-    const read = group.ids[2] ?? "";
+    const read = group.ids.at(-1) ?? "";
 
     // @ts-expect-error - "custom-profile" is no Channels subtab, so a rule keyed to it never matches and the toolbar it shows stays hidden.
     selectsTab(CHANNELS_SUBTAB_GROUP, "custom-profile");

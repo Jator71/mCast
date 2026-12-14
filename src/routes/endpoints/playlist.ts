@@ -13,7 +13,9 @@ import { readTextField, streamPath } from "../../utils/index.ts";
 import { CONFIG } from "../../config/settings/configuration.ts";
 import { PLAYLIST_FILTER } from "./playlist.shared.ts";
 import type { StreamPathKind } from "../../utils/index.ts";
+import { GUIDE_XMLTV_PATH } from "../../manorcast/guide/guide.shared.ts";
 import { escapeM3uAttribute } from "../../utils/m3u.ts";
+import { getGuidedChannelKeys, hasGuideSources } from "../../manorcast/guide/guide.ts";
 import { getAllChannels } from "../../config/channels/userChannels.ts";
 import { getProfileForChannel } from "../../config/profiles/profiles.ts";
 import { sendValidationError } from "../config/http/envelope.ts";
@@ -183,7 +185,12 @@ interface PlaylistOptions {
 export function generatePlaylistContent(baseUrl: string, { direction, fallbackOff = false, kind = "hls", serviceFilter, sort, tagFilter }: PlaylistOptions = {}): string {
 
   const channels = getAllChannels();
-  const lines = [ "#EXTM3U", "" ];
+
+  // mCast: with guide sources set, the header points players at the merged XMLTV guide and each channel with a guide carries its key as tvg-id, the channel id
+  // the guide lists it under.
+  const guided = getGuidedChannelKeys();
+  const guideUrl = baseUrl + GUIDE_XMLTV_PATH;
+  const lines = [ hasGuideSources() ? ("#EXTM3U url-tvg=\"" + escapeM3uAttribute(guideUrl) + "\" x-tvg-url=\"" + escapeM3uAttribute(guideUrl) + "\"") : "#EXTM3U", "" ];
   const sortField = sort ?? CONFIG.channels.channelSortField;
   const sortDir = direction ?? CONFIG.channels.channelSortDirection;
 
@@ -239,6 +246,7 @@ export function generatePlaylistContent(baseUrl: string, { direction, fallbackOf
     const groupTitleAttr = (effectiveTags.length > 0) ? " group-title=\"" + escapeM3uAttribute(effectiveTags.join(";")) + "\"" : "";
     const logoAttr = channel.logoUrl ? " tvg-logo=\"" + escapeM3uAttribute(channel.logoUrl) + "\"" : "";
     const stationIdAttr = channel.stationId ? " tvc-guide-stationid=\"" + escapeM3uAttribute(channel.stationId) + "\"" : "";
+    const tvgIdAttr = guided.has(name) ? " tvg-id=\"" + name + "\"" : "";
     const tvgShiftAttr = (channel.tvgShift !== undefined) ? " tvg-shift=\"" + String(channel.tvgShift) + "\"" : "";
 
     // For channels without EPG data, emit tvc-guide-tags so Channels DVR's Automatic Channels can filter on them. Static page channels also get
@@ -265,8 +273,8 @@ export function generatePlaylistContent(baseUrl: string, { direction, fallbackOf
     // escapeM3uAttribute exists to neutralize. We embed it directly. The comma-suffix display name is M3U's terminator-by-end-of-line position rather than a
     // quoted attribute, so backslash and double-quote are legal there and pass through verbatim - users see the original characters in their guide; only literal
     // CR/LF (which would split the EXTINF across multiple lines) gets collapsed to a single space.
-    const attrs = "#EXTINF:-1 channel-id=\"" + name + "\"" + channelNumberAttr + groupTitleAttr + logoAttr + " tvg-name=\"" + escapeM3uAttribute(displayName) +
-      "\"" + stationIdAttr + tvcPlaceholdersAttr + tvcTagsAttr + tvgShiftAttr;
+    const attrs = "#EXTINF:-1 channel-id=\"" + name + "\"" + channelNumberAttr + groupTitleAttr + logoAttr + tvgIdAttr + " tvg-name=\"" +
+      escapeM3uAttribute(displayName) + "\"" + stationIdAttr + tvcPlaceholdersAttr + tvcTagsAttr + tvgShiftAttr;
     const extinfLine = attrs + "," + displayName.replace(/[\r\n]+/g, " ");
 
     lines.push(extinfLine);

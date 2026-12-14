@@ -17,6 +17,7 @@ import { startChannelEditor } from "./channels/editor.ts";
 import { startChannelsSubtab } from "./channels/subtab.ts";
 import { startColumns } from "./channels/columns.ts";
 import { startConfigSubtab } from "./settings/subtab.ts";
+import { startGuide } from "./channels/guide.ts";
 import { startHelp } from "./help/help.ts";
 import { startIcons } from "./channels/icons.ts";
 import { startImmediateSaves } from "./services/saves.ts";
@@ -101,6 +102,7 @@ const startUps: readonly StartUp[] = [
   startColumns,
   startAddForm,
   startSuggestions,
+  startGuide,
   startServicesPrompt,
   startSettingsSections,
   startConfigSubtab,

@@ -5,7 +5,7 @@
  * the uptime the status stream last carried, and Get started's Hide, which the browser keeps.
  */
 
-import { OVERVIEW_FIGURES, OVERVIEW_PLACES, formatRunningFor, readOverviewFigures, renderAttentionRows, renderBarChips, renderGetStarted, renderOverviewStatus,
+import { OVERVIEW_FIGURES, OVERVIEW_PLACES, formatRunningFor, readOverviewFigures, renderAttentionRows, renderBarChips, renderGetStarted,
   renderPlexPlayer, renderStreamsCount, renderSystemFacts } from "../../routes/root/overview/overview.shared.ts";
 import type { OverviewFigure, OverviewView } from "../../routes/root/overview/overview.shared.ts";
 import { RECENT_PLACE, renderRecentTunes } from "../../routes/root/overview/recent.shared.ts";
@@ -137,7 +137,6 @@ export function renderOverview(document: Document, { facts, logins, system, upti
   const view = { facts, figuresInMarkup: false, logins, system, uptime: uptime ? readUptime(uptime) : 0 };
   const figures = readOverviewFigures(view);
 
-  place(document, OVERVIEW_PLACES.status, renderOverviewStatus(view));
   place(document, OVERVIEW_PLACES.getStarted, isGetStartedHidden() ? html() : renderGetStarted(facts));
   place(document, OVERVIEW_PLACES.attention, renderAttentionRows(view));
   place(document, OVERVIEW_PLACES.streamsCount, renderStreamsCount(system));
@@ -171,7 +170,7 @@ export function hideGetStarted(document: Document): void {
 
   safeStorageSetFlag(GET_STARTED_HIDDEN_KEY, true);
   place(document, OVERVIEW_PLACES.getStarted, html());
-  document.getElementById(OVERVIEW_PLACES.status)?.focus({ preventScroll: true });
+  document.getElementById("overview-streams-title")?.focus({ preventScroll: true });
 }
 
 /**

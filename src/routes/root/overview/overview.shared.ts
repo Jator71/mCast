@@ -63,7 +63,6 @@ export const OVERVIEW_PLACES = {
   barChips: "header-fact-chips",
   getStarted: "overview-get-started",
   plex: "overview-plex",
-  status: "overview-status",
   streamsCount: "overview-streams-count",
   system: "overview-system"
 } as const;
@@ -103,6 +102,7 @@ export type OverviewFigure = keyof typeof OVERVIEW_FIGURES;
  */
 export const OVERVIEW_ADDRESSES = {
 
+  guide: { copied: "XMLTV guide URL copied to clipboard.", id: "overview-guide-url" },
   mpegtsPlaylist: { copied: "MPEG-TS playlist URL copied to clipboard.", id: "overview-mpegts-playlist-url" },
   playlist: { copied: "HLS playlist URL copied to clipboard.", id: "overview-playlist-url" },
   plex: { copied: "Plex address copied to clipboard.", id: "overview-plex-address" }
@@ -451,26 +451,6 @@ function listAttentionRows({ facts, system }: OverviewView): Markup[] {
 export function renderAttentionRows(view: OverviewView): Markup {
 
   return joinMarkup(listAttentionRows(view));
-}
-
-/**
- * Renders the status line: PrismCast running normally, or how many things need attention, beneath it how many streams play, Chrome's state and how long
- * PrismCast has run.
- * @param view - What the cards read.
- * @returns The status line.
- */
-export function renderOverviewStatus(view: OverviewView): Markup {
-
-  const attention = view.logins + listAttentionRows(view).length;
-  const { active } = view.system.streams;
-  const chrome = readChromeState(view.system);
-  const streams = (active === 0) ? "Nothing playing" : (plural(active, "stream") + " playing");
-  const title = (attention === 0) ? "mCast is running normally" : (plural(attention, "thing") + agreeing(attention, " needs", " need") + " your attention");
-  const mark = (attention === 0) ? renderGlyph(html("&#10003;"), "accent") : renderGlyph(html("!"), "warning");
-
-  return html("<div class=\"overview-status", (attention === 0) ? " overview-status-ok" : "", "\">", mark, "<div><h2 class=\"overview-status-title\">",
-    escapeHtml(title), "</h2><p class=\"overview-status-line\">", escapeHtml(streams + " · " + formatChromeState(chrome) + " · Running for "),
-    renderFigure(view, "uptime"), "</p></div></div>");
 }
 
 /**

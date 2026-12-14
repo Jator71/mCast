@@ -53,6 +53,7 @@ import { installRequestPipeline } from "./routes/http/requestPipeline.ts";
 import { killStaleChrome } from "./browser/chrome/chromeProcesses.ts";
 import { loadHealthState } from "./config/services/health/healthFile.ts";
 import { installTuneHistory, loadTuneHistory } from "./streaming/tuneHistory.ts";
+import { startGuide, stopGuide } from "./manorcast/guide/guide.ts";
 import { loadProviderLineups } from "./config/services/providerLineups.ts";
 import { loadResumeState } from "./streaming/packaging/hlsResume.ts";
 import morgan from "morgan";
@@ -506,6 +507,7 @@ function startBackgroundServices(backgroundServices: AsyncDisposableStack): void
 
   startIdleCleanup();
   backgroundServices.defer(stopIdleCleanup);
+  backgroundServices.defer(stopGuide);
 
   startShowInfoPolling();
   backgroundServices.defer(stopShowInfoPolling);
@@ -794,6 +796,9 @@ export async function startServer(parsedArgs: ParsedArgs): Promise<void> {
   // Load the Dashboard's Recently tuned list from tune-history.json and follow the status stream for each tune's show name and end.
   await loadTuneHistory();
   installTuneHistory();
+
+  // mCast: load the guide sources and their channels, and start the refresh check that downloads each URL source on its interval.
+  await startGuide();
 
   // mCast: hand the memory of ended streams back to the system, since an idle server runs no collection of its own.
   startMemoryReclaimer();

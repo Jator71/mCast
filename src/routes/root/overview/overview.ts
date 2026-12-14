@@ -4,25 +4,27 @@
  * the page renders them again with, around them the Streams card the status display fills and Connect a player.
  */
 
-import { helpAddress } from "../tabGroups.shared.ts";
-import { OVERVIEW_PLACES, STREAMS_EMPTY_ROW, renderAttentionRows, renderGetStarted, renderOverviewStatus, renderPlayer, renderPlexPlayer, renderStreamsCount,
+import { OVERVIEW_PLACES, STREAMS_EMPTY_ROW, renderAttentionRows, renderGetStarted, renderPlayer, renderPlexPlayer, renderStreamsCount,
   renderSystemFacts } from "./overview.shared.ts";
 import { RECENT_PLACE, renderRecentTunes } from "./recent.shared.ts";
-import { systemClock } from "homebridge-plugin-utils";
+import type { StreamStatus, SystemStatus } from "../../../streaming/statusEmitter.shared.ts";
+import { TUNERS_PLACE, TUNERS_TOTAL_ATTRIBUTE, countBusyTuners, renderTunerCount } from "./tuners.shared.ts";
 import { escapeHtml, html, joinMarkup } from "../../../utils/index.ts";
 import { CONFIG } from "../../../config/settings/configuration.ts";
-import { MPEGTS_PLAYLIST_PATH } from "../../endpoints/playlist.ts";
+import { GUIDE_XMLTV_PATH } from "../../../manorcast/guide/guide.shared.ts";
 import type { LoginAlertView } from "../loginAlert.shared.ts";
+import { MPEGTS_PLAYLIST_PATH } from "../../endpoints/playlist.ts";
 import type { Markup } from "../../../utils/index.ts";
 import type { OverviewFacts } from "./overviewFacts.shared.ts";
 import type { OverviewView } from "./overview.shared.ts";
-import type { StreamStatus, SystemStatus } from "../../../streaming/statusEmitter.shared.ts";
-import { TUNERS_PLACE, TUNERS_TOTAL_ATTRIBUTE, countBusyTuners, renderTunerCount } from "./tuners.shared.ts";
-import { clampTunerCount } from "../../../manorcast/tuners.ts";
 import type { TuneHistoryEntry } from "../../../streaming/tuneHistory.shared.ts";
+import { clampTunerCount } from "../../../manorcast/tuners.ts";
+import { hasGuideSources } from "../../../manorcast/guide/guide.ts";
+import { helpAddress } from "../tabGroups.shared.ts";
+import { systemClock } from "homebridge-plugin-utils";
 
-/* The Overview reads top to bottom as questions in order: is anything wrong, what is playing, and where to go next. The status line and Get started lead,
- * then Needs attention, whose card holds the login alert's lines, which the login alert renders and the status display writes in place, above the rows the facts
+/* The Overview reads top to bottom as questions in order: is anything wrong, what is playing, and where to go next. Get started leads (mCast dropped the status
+ * line above it), then Needs attention, whose card holds the login alert's lines, which the login alert renders and the status display writes in place, above the rows the facts
  * and the system status raise, and shows while it holds any. Beneath them Current streams and Recently tuned stand beside System and Connect a player, and a narrow window
  * stacks them in that order. The cards that follow the status stream are written into the places the shared builders name, Connect a player's Plex entry among
  * them, since HDHomeRun's settings apply while the page is open, and Connect a player's Channels DVR entry are the server's alone, since nothing
@@ -64,7 +66,8 @@ export interface OverviewContentOptions {
  */
 function renderSection({ aside, body, id, title }: { aside: Markup; body: Markup; id: string; title: string }): Markup {
 
-  return html("<section class=\"overview-section\" aria-labelledby=\"", escapeHtml(id), "\"><div class=\"overview-head\"><h2 id=\"", escapeHtml(id), "\">",
+  // Each heading takes the focus a Hide of Get started hands on, without joining the tab order.
+  return html("<section class=\"overview-section\" aria-labelledby=\"", escapeHtml(id), "\"><div class=\"overview-head\"><h2 id=\"", escapeHtml(id), "\" tabindex=\"-1\">",
     escapeHtml(title), "</h2>", aside, "</div>", body, "</section>");
 }
 
@@ -86,9 +89,13 @@ function renderConnect({ baseUrl, facts }: { baseUrl: string; facts: OverviewFac
   const mpegts = renderPlayer({ address: { name: "mpegtsPlaylist", value: baseUrl + MPEGTS_PLAYLIST_PATH },
     how: html("M3U playlist of MPEG-TS streams, for IPTV players that want a TS stream."), name: "MPEG-TS stream link" });
 
+  // mCast: the merged XMLTV guide, listed once a guide source is set in Channels > Guide.
+  const guide = hasGuideSources() ? html("<div class=\"overview-connect\">", renderPlayer({ address: { name: "guide", value: baseUrl + GUIDE_XMLTV_PATH },
+    how: html("XMLTV guide for the matched channels, which both playlists already name."), name: "XMLTV guide link" }), "</div>") : html();
+
   // The Plex entry's place is the entry's own box, so the hairline between adjacent entries divides them whether HDHomeRun is on or off.
-  return html("<div class=\"card\"><div class=\"overview-connect\">", hls, "</div><div class=\"overview-connect\">", mpegts, "</div><div id=\"", OVERVIEW_PLACES.plex, "\" class=\"overview-connect\">",
-    renderPlexPlayer({ host, port: facts.hdhrPort }), "</div></div>");
+  return html("<div class=\"card\"><div class=\"overview-connect\">", hls, "</div><div class=\"overview-connect\">", mpegts, "</div>", guide, "<div id=\"",
+    OVERVIEW_PLACES.plex, "\" class=\"overview-connect\">", renderPlexPlayer({ host, port: facts.hdhrPort }), "</div></div>");
 }
 
 /**
@@ -108,7 +115,6 @@ export function generateOverviewContent({ baseUrl, facts, loginAlert, streams: p
     STREAMS_EMPTY_ROW, "</tbody></table></div>");
 
   return joinMarkup([
-    html("<div id=\"", OVERVIEW_PLACES.status, "\" tabindex=\"-1\">", renderOverviewStatus(view), "</div>"),
     html("<div id=\"", OVERVIEW_PLACES.getStarted, "\">", renderGetStarted(facts), "</div>"),
     html("<div id=\"overview-attention\" class=\"card overview-attention\"><div id=\"login-alert-lines\">", loginAlert.lines, "</div><div id=\"",
       OVERVIEW_PLACES.attention, "\">", renderAttentionRows(view), "</div></div>"),
