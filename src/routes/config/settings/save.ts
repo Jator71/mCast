@@ -3,7 +3,7 @@
  * save.ts: The settings-surface save and the server restart it may schedule, for the PrismCast configuration interface.
  */
 
-import { LOG, isRunningAsService } from "../../../utils/index.ts";
+import { LOG, canRestartItself } from "../../../utils/index.ts";
 import { NEXT_STREAM_SCOPE, REACTIVITY_BADGES } from "../vocabulary.ts";
 import { agreeing, plural } from "../../../utils/rules/words.shared.ts";
 import type { ApplyResult } from "../../../config/settings/reactivity.ts";
@@ -79,7 +79,7 @@ export function scheduleRestartExit(reason: string, deps?: ResponseExitDeps): vo
  */
 export function scheduleServerRestart(reason: string): RestartResult {
 
-  const willRestart = isRunningAsService();
+  const willRestart = canRestartItself();
 
   // When not running as a service, nothing can restart the process for the user, so the message asks for a manual restart of the settings marked Restart.
   if(!willRestart) {

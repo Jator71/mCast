@@ -35,6 +35,10 @@ export const MAX_TUNERS = 8;
 
 // How long a tuner's Xvfb gets to create its socket, and how long its Chrome's capture extension gets to connect.
 const XVFB_START_TIMEOUT_MS = 5000;
+
+// How long a stopping tuner's Xvfb gets to exit after SIGTERM before it is killed. A restart waits for the old display to be gone, so the new Xvfb never finds the
+// old one's lock and socket still in place.
+const XVFB_STOP_TIMEOUT_MS = 3000;
 const EXTENSION_CONNECT_TIMEOUT_MS = 30000;
 
 /**
@@ -157,6 +161,13 @@ export interface TunerPoolPorts {
 
   // Whether a path exists, for Xvfb's socket.
   readonly exists: (file: string) => boolean;
+
+  // Whether an X server answers on a display's socket. Optional: without it, the socket's existence is taken as ready.
+  readonly probeDisplay?: (socket: string) => Promise<boolean>;
+
+  // Clears what a display left behind before a tuner's Xvfb starts on it: a lock and socket whose server is gone, or a server still holding the display from
+  // an earlier run. Optional: without it, nothing is cleared.
+  readonly clearStaleDisplay?: (display: number) => Promise<void>;
 
   // Waits the given time.
   readonly delay: (ms: number) => Promise<void>;
@@ -430,16 +441,32 @@ export class TunerPool {
 
     LOG.info("Starting dedicated-screen tuner %d on display :%d at %dx%d.", tuner.index + 1, tuner.display, size.width, size.height);
 
+    /* The display must be free before Xvfb starts on it. A tuner restarted for fresh logins used to spawn its new Xvfb while the old one was still exiting:
+     * the old socket still existed, so the start went ahead at once, the new Xvfb quit on the old lock, and Chrome found no X server ("Missing X server to
+     * start the headful browser"). #stop now waits for the old Xvfb to exit, and anything a crash or an earlier run left on the display is cleared here.
+     */
+    await ports.clearStaleDisplay?.(tuner.display);
+
     const xvfb = ports.spawnXvfb(xvfbArgsFor(tuner.display, size, this.#settings.xvfbArgs));
 
     tuner.xvfb = xvfb;
 
-    for(let waited = 0; !ports.exists(socket); waited += 100) {
+    // Ready means the socket exists, this Xvfb is still running, and an X server answers on it.
+    for(let waited = 0; ; waited += 100) {
 
-      if((xvfb.exitCode !== null) || (waited >= XVFB_START_TIMEOUT_MS)) {
+      if(xvfb.exitCode !== null) {
 
-        throw new Error("Xvfb did not start on display :" + String(tuner.display) + ((xvfb.exitCode !== null) ? " (exit code " + String(xvfb.exitCode) + ")" :
-          ""));
+        throw new Error("Xvfb did not start on display :" + String(tuner.display) + " (exit code " + String(xvfb.exitCode) + ")");
+      }
+
+      if(ports.exists(socket) && ((await ports.probeDisplay?.(socket)) ?? true) && (xvfb.exitCode === null)) {
+
+        break;
+      }
+
+      if(waited >= XVFB_START_TIMEOUT_MS) {
+
+        throw new Error("Xvfb did not start on display :" + String(tuner.display));
       }
 
       await ports.delay(100);
@@ -457,7 +484,25 @@ export class TunerPool {
 
     ports.seedProfile(profileDir);
 
-    const capture = await ports.launchCapture(ports.launch, tunerLaunchOptions(ports.launchOptions(), tuner.display, size, profileDir));
+    const options = tunerLaunchOptions(ports.launchOptions(), tuner.display, size, profileDir);
+    let capture: CaptureBrowser;
+
+    try {
+
+      capture = await ports.launchCapture(ports.launch, options);
+    } catch(error) {
+
+      // Chrome that could not reach the display gets one more try once the display has had a moment, as long as this tuner's Xvfb still runs.
+      if(!/Missing X server/i.test(formatError(error)) || (xvfb.exitCode !== null)) {
+
+        throw error;
+      }
+
+      LOG.warn("Dedicated-screen tuner %d's Chrome could not reach display :%d. Trying once more.", tuner.index + 1, tuner.display);
+      await ports.delay(500);
+      capture = await ports.launchCapture(ports.launch, options);
+    }
+
     const bound = timeoutSignal(EXTENSION_CONNECT_TIMEOUT_MS, { reason: new Error("The capture extension did not connect in tuner " + String(tuner.index + 1) +
       ".") });
 
@@ -504,10 +549,35 @@ export class TunerPool {
       await browser.close().catch(() => undefined);
     }
 
-    if(xvfb?.exitCode === null) {
+    if(xvfb) {
 
-      xvfb.kill("SIGTERM");
+      await this.#endXvfb(xvfb);
     }
+  }
+
+  // Ends a tuner's Xvfb and waits for it to exit, killing it if SIGTERM has not ended it in time, so the display is free for the next start.
+  async #endXvfb(xvfb: ChildProcess): Promise<void> {
+
+    if((xvfb.exitCode !== null) || (xvfb.signalCode !== null)) {
+
+      return;
+    }
+
+    const exited = new Promise<boolean>((resolve) => {
+
+      xvfb.once("exit", () => resolve(true));
+    });
+    const timeout = async (ms: number): Promise<boolean> => this.#ports.delay(ms).then(() => false);
+
+    xvfb.kill("SIGTERM");
+
+    if(await Promise.race([ exited, timeout(XVFB_STOP_TIMEOUT_MS) ])) {
+
+      return;
+    }
+
+    xvfb.kill("SIGKILL");
+    await Promise.race([ exited, timeout(1000) ]);
   }
 
   // Copies the main Chrome's cookies into a tuner's Chrome, so a login made in the main Chrome works in every tuner.

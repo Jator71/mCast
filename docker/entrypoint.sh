@@ -173,9 +173,15 @@ if [ -n "$PRISMCAST_CHROME_DATA_DIR" ]; then
   mkdir -p "$PRISMCAST_CHROME_DATA_DIR"
 fi
 
+# mCast: the entrypoint starts mCast again whenever it exits on its own with code 0, which is how a restart from the page (Settings > Restart mCast, or a saved
+# setting marked Restart) ends the process. A container stop runs cleanup, which exits the script, so it never relaunches. Any other exit code ends the container
+# as before, for Docker's restart policy to handle.
+export MANORCAST_SUPERVISED=1
+
 # Launch PrismCast, forwarding any command-line arguments from docker run.
 mcast "$@" &
 PRISMCAST_PID=$!
+STARTED_AT=$SECONDS
 
 # Wait for PrismCast to create its log file (up to 10 seconds).
 for i in {1..20}; do
@@ -185,15 +191,29 @@ for i in {1..20}; do
   sleep 0.5
 done
 
-# Tail the log file to stdout so that Portainer and docker logs can display PrismCast output. We use -n 0 to skip existing log entries and only show new ones.
+# Tail the log file to stdout so that Portainer and docker logs can display PrismCast output. We use -n 0 to skip existing log entries and only show new ones, and
+# -F so the tail follows the file across a restart that rotates it.
 if [ -f "$LOGFILE" ]; then
-  tail -n 0 -f "$LOGFILE" &
+  tail -n 0 -F "$LOGFILE" 2>/dev/null &
   TAIL_PID=$!
 fi
 
-# Wait for PrismCast to exit.
-wait $PRISMCAST_PID
-EXIT_CODE=$?
+while true; do
+  # Wait for mCast to exit.
+  wait $PRISMCAST_PID
+  EXIT_CODE=$?
+
+  # A run of under 10 seconds that exits 0 is a one-shot command (such as --version), not a restart, so it is not relaunched.
+  if [ "$EXIT_CODE" -ne 0 ] || [ $((SECONDS - STARTED_AT)) -lt 10 ]; then
+    break
+  fi
+
+  echo "mCast exited to restart. Starting it again..."
+  sleep 1
+  mcast "$@" &
+  PRISMCAST_PID=$!
+  STARTED_AT=$SECONDS
+done
 
 # Clean up the tail process if it was started.
 if [ -n "$TAIL_PID" ]; then

@@ -110,6 +110,22 @@ describe("measureSourceFrameRate", () => {
     assert.equal(store.get("abc-site"), 30);
   });
 
+  test("a shared-window reading never lowers a learned rate, but raises or fills one in", async () => {
+
+    const store = memoryStore(JSON.stringify({ "acc-espn": { at: "x", fps: 60, measured: 59.94 } }));
+    const thirty = (): Page => pageReading({ frames: 0, time: 0 }, { frames: 60, time: 2 });
+    const sixty = (): Page => pageReading({ frames: 0, time: 0 }, { frames: 120, time: 2 });
+
+    await measureSourceFrameRate(thirty(), "acc-espn", { ...OPTIONS, rates: store, settling: false, shared: true });
+    assert.equal(store.get("acc-espn"), 60);
+
+    await measureSourceFrameRate(thirty(), "new-espn", { ...OPTIONS, rates: store, settling: false, shared: true });
+    assert.equal(store.get("new-espn"), 30);
+
+    await measureSourceFrameRate(sixty(), "new-espn", { ...OPTIONS, rates: store, settling: false, shared: true });
+    assert.equal(store.get("new-espn"), 60);
+  });
+
   test("no playing video changes nothing, and a page that can no longer be read stops the measurements", async () => {
 
     const store = memoryStore();

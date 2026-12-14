@@ -4,7 +4,7 @@
  * the status stream and the page.
  */
 
-import { LOG, formatError, getPackageVersion, getVersionInfo, isRunningAsService } from "../../../utils/index.ts";
+import { LOG, formatError, getPackageVersion, getVersionInfo, canRestartItself } from "../../../utils/index.ts";
 import type { OverviewFacts, OverviewService, RestartPendingSetting } from "./overviewFacts.shared.ts";
 import { getChromeVersionRecord, subscribeToHealth } from "../../../config/services/health/health.ts";
 import { getServiceMeta, getServiceOrder } from "../../../config/services/services.ts";
@@ -116,7 +116,7 @@ function composeOverviewFacts(): OverviewFacts {
     getStartedDone: CONFIG.channels.getStartedCompleted || Object.values(steps).every((held) => held),
     hdhrPort: CONFIG.hdhr.enabled ? CONFIG.hdhr.port : null,
     restartPending,
-    runsAsService: isRunningAsService(),
+    runsAsService: canRestartItself(),
     services,
     setupCompleted,
     sitesNeedingLogin,

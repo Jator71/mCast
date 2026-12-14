@@ -9,6 +9,7 @@ import type { Browser } from "puppeteer-core";
 import { CONFIG } from "../config/settings/configuration.ts";
 import type { Nullable } from "../types/index.ts";
 import type { SystemStatus } from "./statusEmitter.shared.ts";
+import { clampTunerCount } from "../manorcast/tuners.ts";
 import { emitSystemStatusChanged } from "./statusEmitter.ts";
 import { getStreamCount } from "./registry.ts";
 
@@ -58,7 +59,7 @@ export function composeSystemStatus(facts: SystemStatusFacts): SystemStatus {
 
     browser: { captureImpaired: facts.captureImpaired, connected: facts.browser?.connected ?? false, pageCount: facts.pageCount },
     memory: facts.memory,
-    streams: { active: facts.streams.active, limit: facts.streams.limit },
+    streams: { active: facts.streams.active, limit: facts.streams.limit, ...((facts.streams.tuners === undefined) ? {} : { tuners: facts.streams.tuners }) },
     uptime: facts.uptime
   };
 }
@@ -93,5 +94,5 @@ export async function emitCurrentSystemStatus(): Promise<void> {
    * consumers receive it, so the later of two racing emits is also the truer one.
    */
   emitSystemStatusChanged(composeSystemStatus({ ...readProcessStatus(), browser, captureImpaired: getCaptureImpairment() !== null, pageCount,
-    streams: { active: getStreamCount(), limit: CONFIG.streaming.maxConcurrentStreams } }));
+    streams: { active: getStreamCount(), limit: CONFIG.streaming.maxConcurrentStreams, tuners: clampTunerCount(CONFIG.streaming.tuners) } }));
 }

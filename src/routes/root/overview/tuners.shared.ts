@@ -14,7 +14,8 @@ import type { Nullable } from "../../../types/common.shared.ts";
 export const TUNERS_PLACE = "dashboard-tuners";
 
 /**
- * The attribute the tuner count's place carries the pool's size in, set by the server, since the pool's size is fixed while mCast runs.
+ * The attribute the tuner count's place carries the pool's size in, as the server rendered the page. The system status carries the live size once it arrives,
+ * since the Dedicated Tuners setting changes the pool while mCast runs.
  */
 export const TUNERS_TOTAL_ATTRIBUTE = "data-tuners-total";
 
@@ -37,12 +38,42 @@ export function renderTunerPill(tuner: Nullable<number>, total: number): Markup 
 }
 
 /**
- * Renders the tuner count beside Current streams' playing count: how many of the pool's tuners hold a stream, or nothing while the pool is off.
+ * Counts the tuners the streams hold: each distinct tuner number once, so two statuses naming one tuner while its page hands over count it once.
+ * @param tuners - Each stream's tuner number, or null for a stream in the shared window or a native stream.
+ * @returns How many tuners hold a stream.
+ */
+export function countBusyTuners(tuners: Iterable<Nullable<number> | undefined>): number {
+
+  const busy = new Set<number>();
+
+  for(const tuner of tuners) {
+
+    if((tuner !== null) && (tuner !== undefined)) {
+
+      busy.add(tuner);
+    }
+  }
+
+  return busy.size;
+}
+
+/**
+ * Renders the tuner count beside Current streams' playing count: how many of the pool's tuners hold a stream, or nothing while the pool is off and no stream
+ * holds one. A tuner the Dedicated Tuners setting removed keeps its stream until the stream ends, so the count never reads more busy than the pool has: such a
+ * tuner is named apart as finishing its stream.
  * @param busy - How many tuners hold a stream.
  * @param total - How many tuners the pool has.
  * @returns The count.
  */
 export function renderTunerCount(busy: number, total: number): Markup {
 
-  return (total > 0) ? escapeHtml(" · tuners " + String(busy) + " of " + String(total) + " busy") : html();
+  const extra = Math.max(busy - total, 0);
+  const finishing = (extra > 0) ? String(extra) + ((extra === 1) ? " removed tuner" : " removed tuners") + " finishing a stream" : "";
+
+  if(total === 0) {
+
+    return (extra > 0) ? escapeHtml(" · " + finishing) : html();
+  }
+
+  return escapeHtml(" · tuners " + String(Math.min(busy, total)) + " of " + String(total) + " busy" + ((extra > 0) ? ", " + finishing : ""));
 }

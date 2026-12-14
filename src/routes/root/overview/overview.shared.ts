@@ -577,7 +577,7 @@ export function renderGetStarted(facts: OverviewFacts): Markup {
   const total = Object.keys(steps).length;
 
   return html("<section class=\"overview-get-started\" aria-labelledby=\"overview-get-started-title\"><div class=\"overview-head\">",
-    "<h2 id=\"overview-get-started-title\">Get started</h2><span class=\"overview-progress\">", held, " of ", total,
+    "<h2 id=\"overview-get-started-title\">Get Started</h2><span class=\"overview-progress\">", held, " of ", total,
     " <progress class=\"overview-meter\" max=\"", total, "\" value=\"", held, "\" aria-label=\"Steps done\"></progress>",
     "<button type=\"button\" class=\"btn-link\" ", actionAttribute("click", ACTIONS.hideGetStarted), ">Hide</button></span></div><div class=\"card\">",
     renderStep({ act: steps.services ? html("<a class=\"btn btn-secondary btn-sm\" href=\"", escapeHtml(SERVICES_ADDRESS), "\">Change</a>") :
@@ -587,9 +587,9 @@ export function renderGetStarted(facts: OverviewFacts): Markup {
       " data-service=\"", escapeHtml(needing.tag), "\">", escapeHtml("Log in to " + needing.name), "</button>") : html(), done: steps.login, number: 2,
     sub: escapeHtml(loginStepWords(facts, steps)), title: "Log in to your services" }),
     renderStep({ act: steps.player ? html() : html("<button type=\"button\" class=\"btn btn-tinted btn-sm\" ", actionAttribute("click", ACTIONS.copyOverviewAddress),
-      " data-address=\"playlist\">Copy playlist URL</button>"), done: steps.player, number: 3, sub: html("Copy the address from Connect a player. <a href=\"",
+      " data-address=\"playlist\">Copy playlist URL</button>"), done: steps.player, number: 3, sub: html("Copy the address from Playlist Links. <a href=\"",
       escapeHtml(helpAddress("add-to-channels-dvr")), "\">Show me how</a>"), title: "Add mCast to Channels DVR or Plex" }),
-    renderStep({ act: html(), done: steps.watch, number: 4, sub: html("Tune any mCast channel in your player. It appears under Current streams while it plays."),
+    renderStep({ act: html(), done: steps.watch, number: 4, sub: html("Tune any mCast channel in your player. It appears under Current Streams while it plays."),
       title: "Watch a channel" }),
     "</div></section>");
 }

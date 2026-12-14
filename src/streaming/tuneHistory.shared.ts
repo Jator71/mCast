@@ -9,7 +9,7 @@ import type { Nullable } from "../types/common.shared.ts";
 /**
  * How many tunes the Dashboard's Recently tuned card lists.
  */
-export const TUNE_HISTORY_LIMIT = 5;
+export const TUNE_HISTORY_LIMIT = 12;
 
 /**
  * One tune of a channel, as the Recently tuned card lists it.

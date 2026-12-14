@@ -15,7 +15,7 @@ import { ConfigurationRejectedError, getCaptureCodecAllowlist, getConfigurationG
   validateNumber } from "../../../config/settings/configuration.ts";
 import { DEFAULTS, getEnvOverrides, getNestedValue, isEqualToDefault, setNestedValue } from "../../../config/settings/userConfig.ts";
 import type { Express, Request, Response } from "express";
-import { LOG, escapeHtml, html, isPlainObject, isRunningAsService, joinMarkup, sanitizeString, serializeAttrs, stringifySorted } from "../../../utils/index.ts";
+import { LOG, canRestartItself, escapeHtml, html, isPlainObject, joinMarkup, sanitizeString, serializeAttrs, stringifySorted } from "../../../utils/index.ts";
 import type { PendingMarker, SettingsSave } from "./settings.shared.ts";
 import { SETTINGS_EXPORT_FILE_NAME, generateSettingModifiedDot, generateSettingResetButton, settingFieldId } from "./settings.shared.ts";
 import { applyConfigurationChange, describeConfigurationOutcome, scheduleRestartExit } from "./save.ts";
@@ -1465,9 +1465,9 @@ export function setupSettingsRoutes(app: Express): void {
   // POST /config/restart-now - Force immediate server restart regardless of active streams.
   app.post("/config/restart-now", (_req: Request, res: Response): void => {
 
-    if(!isRunningAsService()) {
+    if(!canRestartItself()) {
 
-      sendValidationError(res, "Cannot restart: not running as a service.");
+      sendValidationError(res, "Cannot restart: nothing starts mCast again after it exits. Restart it by hand.");
 
       return;
     }
