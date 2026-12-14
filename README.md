@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="branding/mcast-wordmark-transparent.svg">
-    <img src="branding/mcast-wordmark-light.svg" alt="mCast" width="360">
+    <img src="branding/mcast-wordmark-light.svg" alt="mCast" width="420">
   </picture>
 </p>
 
