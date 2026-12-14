@@ -17,7 +17,7 @@ import type { Markup } from "../../../utils/index.ts";
 import type { OverviewFacts } from "./overviewFacts.shared.ts";
 import type { OverviewView } from "./overview.shared.ts";
 import type { StreamStatus, SystemStatus } from "../../../streaming/statusEmitter.shared.ts";
-import { TUNERS_PLACE, TUNERS_TOTAL_ATTRIBUTE, renderTunerCount } from "./tuners.shared.ts";
+import { TUNERS_PLACE, TUNERS_TOTAL_ATTRIBUTE, countBusyTuners, renderTunerCount } from "./tuners.shared.ts";
 import { clampTunerCount } from "../../../manorcast/tuners.ts";
 import type { TuneHistoryEntry } from "../../../streaming/tuneHistory.shared.ts";
 
@@ -100,7 +100,7 @@ export function generateOverviewContent({ baseUrl, facts, loginAlert, streams: p
 
   // mCast: the tuners the streams playing hold, of the pool's fixed size.
   const tunerTotal = clampTunerCount(CONFIG.streaming.tuners);
-  const tunersBusy = playing.filter((stream) => (stream.tuner ?? null) !== null).length;
+  const tunersBusy = countBusyTuners(playing.map((stream) => stream.tuner));
   const view: OverviewView = { facts, figuresInMarkup: true, logins: loginAlert.count, system, uptime: system.uptime };
 
   // The streams table the status display fills, which says no stream plays until the first one starts.
@@ -115,12 +115,12 @@ export function generateOverviewContent({ baseUrl, facts, loginAlert, streams: p
     "<div class=\"overview-grid\">",
     html("<div class=\"overview-column\">", renderSection({ aside: html("<span><span id=\"", OVERVIEW_PLACES.streamsCount, "\">", renderStreamsCount(system),
       "</span><span id=\"", TUNERS_PLACE, "\" ", TUNERS_TOTAL_ATTRIBUTE, "=\"", tunerTotal, "\">", renderTunerCount(tunersBusy, tunerTotal), "</span></span>"),
-    body: streams, id: "overview-streams-title", title: "Current streams" }), renderSection({ aside: html(), body: html("<div id=\"", RECENT_PLACE,
-      "\" class=\"card dashboard-recent\">", renderRecentTunes(tuneHistory, systemClock.now()), "</div>"), id: "overview-recent-title", title: "Recently tuned" }),
+    body: streams, id: "overview-streams-title", title: "Current Streams" }), renderSection({ aside: html(), body: html("<div id=\"", RECENT_PLACE,
+      "\" class=\"card dashboard-recent\">", renderRecentTunes(tuneHistory, systemClock.now()), "</div>"), id: "overview-recent-title", title: "Recently Tuned" }),
     "</div>"),
     html("<div class=\"overview-column\">", renderSection({ aside: html(), body: html("<dl id=\"", OVERVIEW_PLACES.system, "\" class=\"card overview-system\">",
       renderSystemFacts(view), "</dl>"), id: "overview-system-title", title: "System" }), renderSection({ aside: html(), body: renderConnect({ baseUrl, facts }),
-      id: "overview-connect-title", title: "Connect a player" }), "</div>"),
+      id: "overview-connect-title", title: "Playlist Links" }), "</div>"),
     "</div>"
   ], "\n");
 }

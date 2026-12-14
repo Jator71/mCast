@@ -1089,7 +1089,7 @@ describe("setupSettingsRoutes - validation handlers (invoked via Express stub)",
     assert.equal((result.body as { error: string }).error, "A settings file imports only when every setting in it is valid.\nCapture Codecs must be a list.");
   });
 
-  test("POST /config/restart-now - returns 400 with 'not running as a service' guard when not a managed service", async () => {
+  test("POST /config/restart-now - returns 400 with the manual-restart guard when nothing restarts mCast", async () => {
 
     // In the unit-test process there is no service manager environment variable set, so isRunningAsService() returns false. The handler returns 400 with the
     // canonical message before it schedules anything; the service branch, which does schedule the exit, has its own row below with that exit's timer stubbed.
@@ -1101,7 +1101,7 @@ describe("setupSettingsRoutes - validation handlers (invoked via Express stub)",
 
     assert.equal(result.statusCode, 400);
     assert.equal((result.body as { success: boolean }).success, false);
-    assert.match((result.body as { error: string }).error, /not running as a service/);
+    assert.match((result.body as { error: string }).error, /nothing starts mCast again/);
   });
 });
 

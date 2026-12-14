@@ -10,6 +10,7 @@ import type { CaptureBrowser } from "../capture/index.ts";
 import type { ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
 import type { TunerLease, TunerPoolPorts } from "./tuners.ts";
+import type { Nullable } from "../types/index.ts";
 import assert from "node:assert/strict";
 
 const SIZE = { height: 720, width: 1280 };
@@ -81,6 +82,26 @@ function makeBrowser(cookies: unknown[] = []): Browser & { closed: boolean; set:
   return browser as unknown as Browser & { closed: boolean; set: unknown[] };
 }
 
+// A stand-in Xvfb: running until killed, when it exits and says so, as a real child process does.
+function makeXvfb(exitOnKill = true): ChildProcess & { kills: string[] } {
+
+  const xvfb = Object.assign(new EventEmitter(), { exitCode: null as Nullable<number>, kills: [] as string[], signalCode: null as Nullable<string>,
+    kill: (signal: string): boolean => {
+
+      xvfb.kills.push(signal);
+
+      if(exitOnKill || (signal === "SIGKILL")) {
+
+        xvfb.signalCode = signal;
+        xvfb.emit("exit", null, signal);
+      }
+
+      return true;
+    } });
+
+  return xvfb as unknown as ChildProcess & { kills: string[] };
+}
+
 // The pool's ports, recording what it started.
 function makePorts(overrides: Partial<TunerPoolPorts> = {}): TunerPoolPorts & { launches: LaunchOptions[]; xvfbs: string[][]; browsers: Browser[] } {
 
@@ -117,7 +138,7 @@ function makePorts(overrides: Partial<TunerPoolPorts> = {}): TunerPoolPorts & { 
 
       xvfbs.push(args);
 
-      return { exitCode: null, kill: () => true } as unknown as ChildProcess;
+      return makeXvfb();
     },
     xvfbs,
     ...overrides
@@ -278,6 +299,74 @@ describe("TunerPool", () => {
 
     assert.equal(copies.length, 2, "a newer login copies the profile again");
     assert.equal(ports.launches.length, 2, "and restarts the tuner's Chrome on it");
+  });
+
+  test("a restart waits for the old Xvfb to exit and clears the display before the new one starts", async () => {
+
+    let stamp = 5;
+    const events: string[] = [];
+    const ports = makePorts({ clearStaleDisplay: async (display: number): Promise<void> => {
+
+      events.push("clear :" + String(display));
+    }, copyLogins: (): number => stamp, loginStamp: (): number => stamp, spawnXvfb: (args: string[]): ChildProcess => {
+
+      events.push("spawn " + String(args[0]));
+
+      const xvfb = makeXvfb();
+
+      xvfb.once("exit", () => events.push("exit"));
+
+      return xvfb;
+    } });
+    const pool = new TunerPool(readTunerPoolSettings({ MANORCAST_TUNERS: "1" }), ports);
+
+    (await pool.acquire(SIZE))?.release();
+    stamp = 9;
+    await pool.acquire(SIZE);
+
+    assert.deepEqual(events, [ "clear :70", "spawn :70", "exit", "clear :70", "spawn :70" ]);
+  });
+
+  test("an Xvfb that ignores SIGTERM is killed", async () => {
+
+    const xvfb = makeXvfb(false);
+    const ports = makePorts({ spawnXvfb: () => xvfb });
+    const pool = new TunerPool(readTunerPoolSettings({ MANORCAST_TUNERS: "1" }), ports);
+
+    (await pool.acquire(SIZE))?.release();
+    await pool.close();
+
+    assert.deepEqual(xvfb.kills, [ "SIGTERM", "SIGKILL" ]);
+  });
+
+  test("a tuner waits until an X server answers on its display before Chrome starts", async () => {
+
+    let probes = 0;
+    const ports = makePorts({ probeDisplay: async (): Promise<boolean> => ++probes >= 3 });
+    const pool = new TunerPool(readTunerPoolSettings({ MANORCAST_TUNERS: "1" }), ports);
+
+    assert.ok(await pool.acquire(SIZE));
+    assert.equal(probes, 3);
+    assert.equal(ports.launches.length, 1);
+  });
+
+  test("Chrome that finds no X server is tried once more", async () => {
+
+    let tries = 0;
+    const base = makePorts();
+    const ports = makePorts({ launchCapture: async (launch, options): Promise<CaptureBrowser> => {
+
+      if(++tries === 1) {
+
+        throw new Error("Missing X server to start the headful browser.");
+      }
+
+      return base.launchCapture(launch, options);
+    } });
+    const pool = new TunerPool(readTunerPoolSettings({ MANORCAST_TUNERS: "1" }), ports);
+
+    assert.ok(await pool.acquire(SIZE));
+    assert.equal(tries, 2);
   });
 
   test("a tuner whose profile copy fails still starts", async () => {

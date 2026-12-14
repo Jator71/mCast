@@ -9,7 +9,7 @@ import { REACTIVITY_BADGES, RESTART_TIMING } from "../config/vocabulary.ts";
 import { SAVE_SETTINGS_LABEL, SETTINGS_IDS } from "../config/vocabulary.shared.ts";
 import { collectPendingSettings, generateAdvancedTabContent, generateChannelSummary, generateChannelToolbar, generateChannelsPanel, generateCustomProfilesPanel,
   generateProfileToolbar, generateProfileWizardModal, generateServicesPanel, generateSettingsFormFooter, generateSettingsTabContent } from "../config/index.ts";
-import { escapeHtml, html, joinMarkup } from "../../utils/index.ts";
+import { canRestartItself, escapeHtml, html, joinMarkup } from "../../utils/index.ts";
 import { generateTabBar, generateTabPanel, tabsOf } from "../kit/pageWrapper.ts";
 import { LOG_LEVEL_FILTERS } from "../endpoints/logs.shared.ts";
 import type { Markup } from "../../utils/index.ts";
@@ -198,6 +198,14 @@ export function generateConfigContent(): Markup {
    */
   lines.push(html("<div class=\"subtab-row\">"));
   lines.push(generateTabBar(CONFIG_SUBTAB_BAR));
+
+  // mCast: Restart mCast, where something starts mCast again once it exits (the service, or the Docker image's entrypoint). With streams running it asks first.
+  if(canRestartItself()) {
+
+    lines.push(html("<button type=\"button\" class=\"btn btn-secondary subtab-restart\" ", actionAttribute("click", ACTIONS.restartFromOverview),
+      " title=\"Restart mCast now. With streams running, it asks whether to wait for them to end.\">Restart mCast</button>"));
+  }
+
   lines.push(html("<button type=\"button\" class=\"btn btn-secondary subtab-reset\" ", actionAttribute("click", ACTIONS.resetTabToDefaults),
     ">Reset to Defaults</button>"));
   lines.push(html("</div>"));

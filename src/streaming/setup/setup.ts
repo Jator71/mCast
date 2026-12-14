@@ -27,6 +27,7 @@ import { isCaptureFailure } from "./captureProbe.ts";
 import { isHeldChannel } from "../../config/channels/predefinedChannels.ts";
 import { isKnownProfile } from "../../config/profiles/userProfiles.ts";
 import { learnSourceFrameRate } from "../../manorcast/frameRate.ts";
+import { readPageTuner } from "../../manorcast/pageTuner.ts";
 import { monitorPlaybackHealth } from "../recovery/monitor.ts";
 import { mutateChannels } from "../../config/channels/store/loadedChannels.ts";
 
@@ -621,7 +622,7 @@ export async function setupStream(options: StreamSetupOptions, onSourceFailed: M
     // mCast: learn the source's frame rate while it plays, for its next tune. See manorcast/frameRate.ts.
     if(sourceKey) {
 
-      void learnSourceFrameRate(context, sourceKey, signal);
+      void learnSourceFrameRate(context, sourceKey, signal, readPageTuner(captureResult.page) === null);
     }
 
     // Hold the page, capture session, and interceptor on a scope guard so a tune-verification failure below disposes them structurally rather than repeating the

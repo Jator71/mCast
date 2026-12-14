@@ -286,6 +286,10 @@ export interface MeasureOptions {
   // Whether this is the early reading, which may raise a learned rate but never lower it.
   readonly settling: boolean;
 
+  // Whether the page plays in the shared window rather than on a dedicated-screen tuner. Chrome paces the shared window's tabs together, so a busy shared
+  // window can read a 60 fps source as 30: a shared reading may raise a learned rate or fill in an unknown one, but never lowers one.
+  readonly shared?: boolean;
+
   // The store to update.
   readonly rates?: FrameRateStore;
 }
@@ -354,6 +358,14 @@ export async function measureSourceFrameRate(context: Frame | Page, key: string,
 
   const learned = rates.get(key);
 
+  if(options.shared && !options.settling && (learned !== undefined) && (snapped < learned)) {
+
+    LOG.info("Measured %s at %s fps in the shared window, where Chrome can hold a page below its source's rate; it stays at %d fps.", key, measured.toFixed(2),
+      learned);
+
+    return true;
+  }
+
   if(options.settling && (learned !== undefined) && (snapped < learned)) {
 
     LOG.info("Measured %s at %s fps while playback was still settling; it stays at %d fps unless the later measurement agrees.", key, measured.toFixed(2),
@@ -380,8 +392,9 @@ export async function measureSourceFrameRate(context: Frame | Page, key: string,
  * @param context - The page or frame the video plays in.
  * @param key - The channel source key.
  * @param signal - The stream's termination signal.
+ * @param shared - Whether the page plays in the shared window, whose readings never lower a learned rate.
  */
-export async function learnSourceFrameRate(context: Frame | Page, key: string, signal: AbortSignal): Promise<void> {
+export async function learnSourceFrameRate(context: Frame | Page, key: string, signal: AbortSignal, shared = false): Promise<void> {
 
   const delay = async (ms: number): Promise<void> => systemClock.delay(ms, { signal });
 
@@ -394,7 +407,7 @@ export async function learnSourceFrameRate(context: Frame | Page, key: string, s
       await delay(at - waited);
       waited = at + MEASUREMENT_WINDOW_MS;
 
-      if(!(await measureSourceFrameRate(context, key, { delay, now: () => new Date(systemClock.now()), settling: index === 0 }))) {
+      if(!(await measureSourceFrameRate(context, key, { delay, now: () => new Date(systemClock.now()), settling: index === 0, shared }))) {
 
         return;
       }

@@ -223,7 +223,7 @@ function projectRenderedStatus(status: SystemStatus): RenderedSystemStatus {
 
     browser: { captureImpaired: status.browser.captureImpaired, connected: status.browser.connected },
     memory: status.memory,
-    streams: { active: status.streams.active, limit: status.streams.limit }
+    streams: { active: status.streams.active, limit: status.streams.limit, ...((status.streams.tuners === undefined) ? {} : { tuners: status.streams.tuners }) }
   };
 }
 

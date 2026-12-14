@@ -72,7 +72,9 @@ export function generateConfigurationStyles(): string {
      */
     ".subtab-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 " + PANEL_BLOCK_INSET + " 16px; }",
     ".subtab-reset { margin-left: auto; }",
-    MEDIA.phone + " { .subtab-reset { margin-left: 0; } }",
+    ".subtab-restart { margin-left: auto; }",
+    ".subtab-restart + .subtab-reset { margin-left: 0; }",
+    MEDIA.phone + " { .subtab-reset, .subtab-restart { margin-left: 0; } }",
     onBackup + ":is(.subtab-reset, .save-bar) { display: none; }",
     ".subtab-row + .warning { margin-bottom: 22px; }",
 

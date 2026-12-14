@@ -26,7 +26,7 @@ import { parseMarkup, placeMarkup } from "../kit/dom.ts";
 import type { processServiceDisplays, serviceIconHtml } from "../kit/render.ts";
 import type { DurationOptions } from "../../utils/rules/words.shared.ts";
 import { HEALTH_ATTRIBUTE } from "../../routes/kit/theme.shared.ts";
-import { TUNERS_PLACE, TUNERS_TOTAL_ATTRIBUTE, renderTunerCount, renderTunerPill } from "../../routes/root/overview/tuners.shared.ts";
+import { TUNERS_PLACE, TUNERS_TOTAL_ATTRIBUTE, countBusyTuners, renderTunerCount, renderTunerPill } from "../../routes/root/overview/tuners.shared.ts";
 import { renderSourcePill } from "../../routes/kit/sourcePill.shared.ts";
 import type { HealthState } from "../../routes/root/overview/overview.shared.ts";
 import { LOGIN_ALERT_MENU } from "../../routes/root/loginAlert.shared.ts";
@@ -736,14 +736,10 @@ function renderStreamsTable(ctx: HandlerContext): void {
 
   const entries = Object.entries(ctx.state.streamData);
 
-  // mCast: the count of the dedicated-screen tuners the streams hold, beside the playing count, the pool's size the one the server's render carries.
-  const tunersPlace = ctx.document.getElementById(TUNERS_PLACE);
-  const tunerTotal = Number(tunersPlace?.getAttribute(TUNERS_TOTAL_ATTRIBUTE) ?? 0) || 0;
+  // mCast: the count of the dedicated-screen tuners the streams hold, beside the playing count, against the pool's live size.
+  const tunerTotal = readTunerTotal(ctx);
 
-  if(tunersPlace) {
-
-    placeMarkup(tunersPlace, renderTunerCount(entries.filter(([ , stream ]) => (stream.tuner ?? null) !== null).length, tunerTotal));
-  }
+  renderTunersPlace(ctx);
 
   if(entries.length === 0) {
 
@@ -1157,11 +1153,36 @@ function handleStreamHealthChanged(data: StreamView, ctx: HandlerContext): void 
   schedulePopoverRender(ctx);
 }
 
+// mCast: the pool's size, from the latest system status, or from the page's render before one arrives.
+function readTunerTotal(ctx: HandlerContext): number {
+
+  const live = ctx.state.systemData?.streams.tuners;
+
+  if(live !== undefined) {
+
+    return live;
+  }
+
+  return Number(ctx.document.getElementById(TUNERS_PLACE)?.getAttribute(TUNERS_TOTAL_ATTRIBUTE) ?? 0) || 0;
+}
+
+// mCast: writes the tuner count beside Current Streams' playing count.
+function renderTunersPlace(ctx: HandlerContext): void {
+
+  const tunersPlace = ctx.document.getElementById(TUNERS_PLACE);
+
+  if(tunersPlace) {
+
+    placeMarkup(tunersPlace, renderTunerCount(countBusyTuners(Object.values(ctx.state.streamData).map((stream) => stream.tuner)), readTunerTotal(ctx)));
+  }
+}
+
 // systemStatusChanged handler. Replaces systemData and the uptime the Overview counts on from, and refreshes the header and the Overview's live cards.
 function handleSystemStatusChanged(data: SystemView, ctx: HandlerContext): void {
 
   noteSystemStatus(data, ctx);
   updateSystemStatus(ctx);
+  renderTunersPlace(ctx);
   renderOverview(ctx.document, overviewReadings(ctx));
 }
 

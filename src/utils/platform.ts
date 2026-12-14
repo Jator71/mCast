@@ -133,6 +133,16 @@ export function isRunningAsService(): boolean {
 }
 
 /**
+ * mCast: checks whether something starts mCast again when it exits: the service layer, or the Docker image's entrypoint, which sets MANORCAST_SUPERVISED and
+ * relaunches mCast whenever it exits on its own rather than for a container stop. A restart from the page needs one or the other.
+ * @returns True when an exit is followed by a fresh start.
+ */
+export function canRestartItself(): boolean {
+
+  return isRunningAsService() || (process.env["MANORCAST_SUPERVISED"] === "1");
+}
+
+/**
  * Checks whether PrismCast is running inside a Docker container. Two-tier detection: the explicit PRISMCAST_CONTAINER environment variable set in our Dockerfile is
  * the primary signal; the /.dockerenv marker file (created by Docker in every container) is the backup for custom images that omit the environment variable.
  * @returns True if running inside a container, false otherwise.

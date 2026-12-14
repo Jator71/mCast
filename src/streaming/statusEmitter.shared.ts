@@ -148,6 +148,10 @@ export interface SystemStatus {
 
     active: number;
     limit: number;
+
+    // mCast: how many dedicated-screen tuners the pool runs now. It changes live with the Dedicated Tuners setting, so the Dashboard reads it from here rather
+    // than from the page it loaded.
+    tuners?: number;
   };
 
   // How long the process has run, in seconds, which the page counts Running for on from.
@@ -170,7 +174,7 @@ export interface RenderedSystemStatus {
   readonly memory: SystemStatus["memory"];
 
   // The active stream count and the stream limit the page shows beside it.
-  readonly streams: Readonly<Pick<SystemStatus["streams"], "active" | "limit">>;
+  readonly streams: Readonly<Pick<SystemStatus["streams"], "active" | "limit" | "tuners">>;
 }
 
 /**

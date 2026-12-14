@@ -11,8 +11,9 @@ import { captureModeFor } from "./captureMode.ts";
 import type { Nullable } from "../types/index.ts";
 import type { Page } from "puppeteer-core";
 import { buildLaunchOptions } from "../browser/chrome/launchOptions.ts";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { getChromeDataDir, getDataDir } from "../config/paths.ts";
+import { emitCurrentSystemStatus } from "../streaming/systemStatus.ts";
 import { installConfiguredIdentity } from "./browserIdentity.ts";
 import { copyLoginProfile, loginStamp } from "./profileCopy.ts";
 import type { ChangeRejection, ConfigChange } from "../config/settings/reactivity.ts";
@@ -25,10 +26,102 @@ import { launch } from "puppeteer-core";
 import { launchWithCaptureExtension } from "../capture/index.ts";
 import path from "node:path";
 import { seedProfilePreferences } from "../browser/chrome/profileSeed.ts";
+import { createConnection } from "node:net";
 import { spawn } from "node:child_process";
 import { systemClock } from "homebridge-plugin-utils";
 
 let pool: Nullable<TunerPool> = null;
+
+/**
+ * Whether an X server answers on a display's socket: a connection that opens means a server is listening.
+ * @param socket - The display's Unix socket.
+ * @returns True when a connection opens within half a second.
+ */
+export async function probeDisplay(socket: string): Promise<boolean> {
+
+  const { promise, resolve } = Promise.withResolvers<boolean>();
+  const connection = createConnection({ path: socket });
+  const giveUp = new AbortController();
+
+  connection.once("connect", () => resolve(true));
+  connection.once("error", () => resolve(false));
+  systemClock.delay(500, { signal: giveUp.signal }).then(() => resolve(false), () => undefined);
+
+  const answer = await promise;
+
+  giveUp.abort();
+  connection.destroy();
+
+  return answer;
+}
+
+// Whether a process is alive.
+function isAlive(pid: number): boolean {
+
+  try {
+
+    process.kill(pid, 0);
+
+    return true;
+  } catch {
+
+    return false;
+  }
+}
+
+/**
+ * Frees a tuner's display before its Xvfb starts: ends an Xvfb an earlier run left holding the display, then removes its lock and socket, which Xvfb refuses to
+ * start over.
+ * @param display - The display number.
+ */
+export async function clearStaleDisplay(display: number): Promise<void> {
+
+  const lock = "/tmp/.X" + String(display) + "-lock";
+  const socket = "/tmp/.X11-unix/X" + String(display);
+  let pid = Number.NaN;
+
+  try {
+
+    pid = Number.parseInt(readFileSync(lock, "utf8").trim(), 10);
+  } catch {
+
+    // No lock file: nothing holds the display.
+  }
+
+  if(Number.isInteger(pid) && (pid > 0) && (pid !== process.pid) && isAlive(pid)) {
+
+    LOG.warn("Display :%d is still held by an earlier X server (process %d). Ending it so a dedicated-screen tuner can start there.", display, pid);
+
+    try {
+
+      process.kill(pid, "SIGTERM");
+    } catch {
+
+      // Gone already.
+    }
+
+    for(let waited = 0; isAlive(pid) && (waited < 3000); waited += 100) {
+
+      await systemClock.delay(100);
+    }
+
+    if(isAlive(pid)) {
+
+      try {
+
+        process.kill(pid, "SIGKILL");
+      } catch {
+
+        // Gone already.
+      }
+
+      await systemClock.delay(200);
+    }
+  }
+
+  rmSync(lock, { force: true });
+  rmSync(socket, { force: true });
+}
 
 /**
  * The process's tuner pool, created on first use from the environment.
@@ -38,6 +131,7 @@ export function getTunerPool(): TunerPool {
 
   pool ??= new TunerPool({ ...readTunerPoolSettings(), tuners: CONFIG.streaming.tuners }, {
 
+    clearStaleDisplay,
     copyLogins: (profileDir: string): number => copyLoginProfile(getChromeDataDir(CONFIG), profileDir),
     delay: async (ms: number): Promise<void> => systemClock.delay(ms),
     exists: existsSync,
@@ -48,6 +142,7 @@ export function getTunerPool(): TunerPool {
     loginStamp: (): number => loginStamp(getChromeDataDir(CONFIG)),
     mainBrowser: getBrowserInstance,
     platform: process.platform,
+    probeDisplay,
     profileRoot: () => path.join(getDataDir(), "tuners"),
     seedProfile: (profileDir: string): void => {
 
@@ -68,6 +163,9 @@ export function getTunerPool(): TunerPool {
 export async function applyTunerCountChange(_changes: readonly ConfigChange[], next: Readonly<Config>): Promise<readonly ChangeRejection[]> {
 
   await getTunerPool().resize(next.streaming.tuners);
+
+  // The Dashboard's tuner count reads the pool's size from the system status, so a change reaches open pages at once.
+  void emitCurrentSystemStatus();
 
   return [];
 }
@@ -96,7 +194,10 @@ export async function openTunerPage(qualityPreset: string, channelKey: Nullable<
 
   if(!lease) {
 
-    if(tuners.enabled) {
+    // A tuner that could not start has already said so, so "none is free" is said only when every tuner really is busy.
+    const { busy, total } = tuners.status();
+
+    if(tuners.enabled && (busy >= total)) {
 
       LOG.warn("%s is set to a dedicated-screen tuner, but none is free, so it uses the shared window. Set fewer channels to a dedicated tuner, or add tuners " +
         "under Settings > Streams > Dedicated Tuners.", channelKey ?? "This stream");

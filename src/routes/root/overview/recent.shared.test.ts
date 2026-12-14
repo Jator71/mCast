@@ -41,11 +41,11 @@ describe("renderRecentTunes", () => {
     assert.doesNotMatch(String(renderRecentTunes([ entry({ endedAt: null, name: "TNT" }), entry() ], NOW)), /TNT/);
   });
 
-  test("lists at most five ended tunes", () => {
+  test("lists at most twelve ended tunes", () => {
 
-    const six = Array.from({ length: 6 }, (_, index) => entry({ name: "Channel " + String(index) }));
+    const thirteen = Array.from({ length: 13 }, (_, index) => entry({ name: "Channel " + String(index) }));
 
-    assert.equal(String(renderRecentTunes(six, NOW)).match(/recent-item/g)?.length, 5);
+    assert.equal(String(renderRecentTunes(thirteen, NOW)).match(/recent-item/g)?.length, 12);
   });
 
   test("escapes the names it shows", () => {
