@@ -97,6 +97,40 @@ export function writeLgDeeplink(chId: string): void {
 
     // Storage refused (a sandboxed document): the application falls back to its last channel, which the tune's confirmation reports.
   }
+
+  /* Pin LG's player to the viewport from a stylesheet. LG's application rewrites the player's inline styles as it re-renders, which undid mCast's inline
+   * fullscreen styling about once a second, so the capture flipped between the full picture and LG's page layout while the monitor kept re-applying it
+   * (seen 2026-12-17). Stylesheet !important rules hold through any inline rewrite. The second rule clears what would make an ancestor the containing block of
+   * a fixed box (a transform, a filter, containment), so the pinned video measures against the viewport.
+   */
+  const css = "video.vjs-tech, #videoPlayerMain video { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; " +
+    "max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important; border: none !important; " +
+    "object-fit: contain !important; background: #000 !important; transform: none !important; z-index: 2147483647 !important; }\n" +
+    ":has(video.vjs-tech), :has(#videoPlayerMain video) { transform: none !important; filter: none !important; contain: none !important; " +
+    "perspective: none !important; will-change: auto !important; }";
+
+  const pin = (): void => {
+
+    if(document.getElementById("mcast-lg-pin")) {
+
+      return;
+    }
+
+    const style = document.createElement("style");
+
+    style.id = "mcast-lg-pin";
+    style.textContent = css;
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- At document start the head does not exist yet, whatever the DOM types say.
+    (document.head ?? document.documentElement).appendChild(style);
+  };
+
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- A new-document script can run before the root element exists.
+  if(document.documentElement) {
+
+    pin();
+  }
+
+  document.addEventListener("DOMContentLoaded", pin);
 }
 
 /**
@@ -245,6 +279,49 @@ async function loadChannel(page: Page, chId: string, budget: DocumentLoadBudget)
 
   await loadDocument(page, LG_CHANNELS_HOME, { ...budget, readiness: "load" });
   await settle(page, chId, budget.clock ?? systemClock);
+  await startLgPlayback(page);
+}
+
+/**
+ * Starts LG's player, which loads its channel paused behind a poster until it is clicked or played (seen 2026-12-17). Runs in the page. Exported so unit tests can
+ * run it.
+ * @returns Whether a paused video was told to play.
+ */
+export function playLgVideo(): boolean {
+
+  const video = document.querySelector("video");
+
+  if(!video?.paused) {
+
+    return false;
+  }
+
+  video.muted = false;
+  video.volume = 1;
+  video.play().catch((): void => {
+
+    // The tune's own playback start and the monitor try again.
+  });
+
+  return true;
+}
+
+/**
+ * Tells LG's paused player to play, logging the attempt. A page that cannot be read is left to the tune's own playback start.
+ * @param page - The tune's page, on lgchannels.com.
+ */
+async function startLgPlayback(page: Page): Promise<void> {
+
+  try {
+
+    if(await evaluateWithAbort(page, playLgVideo)) {
+
+      LOG.debug("tuning:lgchannels", "Started LG Channels' paused player.");
+    }
+  } catch(error) {
+
+    LOG.debug("tuning:lgchannels", "Could not start LG Channels' player: %s.", formatError(error));
+  }
 }
 
 /**
