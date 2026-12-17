@@ -29,6 +29,8 @@ import type { ServicePackFields } from "./profiles.shared.ts";
  *   Optionally clicks a tab to reveal the list first. Used by Hulu Live TV.
  * - "hboGrid": Enter the live channel hub, read the channel tile rail for a matching channel name, and navigate to its watch page. Caches every channel's
  *   watch URL from the rail so later tunes navigate to it directly. Used by HBO Max. Shares implementation with discoveryHub via the wbdHub factory.
+ * - "lgChannels": Hand LG Channels' web application its channel id through the sessionStorage deeplink keys it reads on load, from a new-document script, then
+ *   load the bare home page. The id comes from the channel's address (LG's share link or ?chId=) or its Channel Selector. Used by LG Channels (mCast).
  * - "none": No channel selection needed (single-channel sites). This is the default.
  * - "philoGuide": Read the lineup from the guide's own GraphQL query, which a new-document script notes as the application sends it, match the channel by
  *   name, and open its channel link. The same script presses Jump to Live on every player page. Used by Philo (mCast).
@@ -50,8 +52,8 @@ import type { ServicePackFields } from "./profiles.shared.ts";
  *   its watch URL. Used by YouTube TV.
  */
 export type ChannelSelectionStrategy =
-  "coxDirect" | "directvGrid" | "discoveryHub" | "fiosGuide" | "foxGrid" | "guideGrid" | "hboGrid" | "none" | "philoGuide" | "slingGrid" | "spectrumGrid" | "thumbnailRow" |
-  "tileClick" | "xfinityDirect" | "youtubeGrid";
+  "coxDirect" | "directvGrid" | "discoveryHub" | "fiosGuide" | "foxGrid" | "guideGrid" | "hboGrid" | "lgChannels" | "none" | "philoGuide" | "slingGrid" | "spectrumGrid" |
+  "thumbnailRow" | "tileClick" | "xfinityDirect" | "youtubeGrid";
 
 /**
  * Configuration for channel selection behavior within a site profile.

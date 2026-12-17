@@ -28,6 +28,7 @@ import type { CaptureSession } from "./captureSession.ts";
 import type { CaptureStreamOptions } from "../../browser/window/tabCapture.ts";
 import type { Clock } from "homebridge-plugin-utils";
 import type { FirstTuneReload } from "../../browser/playback/reloadBudget.ts";
+import { LgChannelsTermsError } from "../../providers/lgchannels/tuning.ts";
 import type { ManifestInterceptorHandle } from "../../browser/network/manifestInterceptor.ts";
 import { ProfilePickerError } from "../../browser/page/profilePicker.ts";
 import type { StreamSettings } from "../../config/settings/streamSettings.ts";
@@ -802,7 +803,7 @@ async function navigateWithRetry({ clock = systemClock, deadlineMs, page, profil
         await navigateToPage(page, url, profile, { ceilingMs, clock });
       },
       shouldAbort: () => page.isClosed(),
-      shouldPassThrough: (error: unknown): boolean => (error instanceof ProfilePickerError) || endsStep(error),
+      shouldPassThrough: (error: unknown): boolean => (error instanceof ProfilePickerError) || (error instanceof LgChannelsTermsError) || endsStep(error),
       signal,
       timeoutMs: remainingMs,
       timeoutReason: stepLapse

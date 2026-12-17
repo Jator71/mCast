@@ -26,6 +26,7 @@ import { getCachedEncryption } from "../../native/probe.ts";
 import { isCaptureFailure } from "./captureProbe.ts";
 import { isHeldChannel } from "../../config/channels/predefinedChannels.ts";
 import { isKnownProfile } from "../../config/profiles/userProfiles.ts";
+import { isLgChannelsUrl } from "../../providers/lgchannels/address.ts";
 import { learnSourceFrameRate } from "../../manorcast/frameRate.ts";
 import { readPageTuner } from "../../manorcast/pageTuner.ts";
 import { monitorPlaybackHealth } from "../recovery/monitor.ts";
@@ -506,7 +507,8 @@ export async function setupStream(options: StreamSetupOptions, onSourceFailed: M
        * nothing a DRM stream could use; every stream carries an identity, ad-hoc URLs included, so that lookup needs no guard. The lookup reads the setup clock's
        * monotonic reading, the timeline the probe ages and stamps its entries on.
        */
-      const skipInterception = (channel?.forceCapture === true) || (getCachedEncryption(probeIdentity, deps.clock.monotonic()) === "drm");
+      // mCast: LG Channels is always captured until its streams have been checked through ad breaks, so its channels need no Force capture of their own.
+      const skipInterception = (channel?.forceCapture === true) || isLgChannelsUrl(url) || (getCachedEncryption(probeIdentity, deps.clock.monotonic()) === "drm");
 
       // Build the persistResolution closure for the tuned source. When the resolution layer in selectChannel() converts a category selector to a concrete call sign,
       // this closure writes the result to the user's channel store on that source - the same shape produced when a user manually edits the selector via the web UI.
