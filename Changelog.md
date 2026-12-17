@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 mCast (called ManorCast before 0.2.4) is numbered on its own, by generation: 0.1 was the private fork of PrismCast 1.14, and 0.2 is this public fork of PrismCast 2.0.1. The 1.x and 2.x
 entries below the mCast and ManorCast ones are HJD's, for the PrismCast releases mCast is built on.
 
+## 0.3.1 (2026-12-14)
+  * Change: the Guide tab's manual guide picker lists the channel's current match first, then its likely matches, then every other guide channel A to Z. Before, it listed them in the guide file's order. Likely matches are guide channels whose name equals or holds the channel's name, call signs that abbreviate it (NIKHD for Nickelodeon, NIKTON for Nicktoons, TNCK for TeenNick, TRAVHD for Travel Channel), and names that share a word with it.
+
 ## 0.3.0 (2026-12-14)
   * New: **guide data**. A new **Channels > Guide** tab imports XMLTV guide data from URLs (`.xml` or `.xml.gz`) or uploaded files, refreshes URL sources every 6, 12, 24 or 48 hours, and serves one merged guide at `/epg.xml`. mCast includes no guide provider: you add the sources you're allowed to use.
   * New: each channel matches a guide channel automatically by its key, its Gracenote station ID (including Schedules Direct `I<id>` ids) or its name. ABC, CBS, NBC, FOX, PBS and The CW match your local affiliate when the guide lists the network's full name, as Gracenote-based guides such as mXML do. In the Guide tab's channel table you can pick a guide channel by hand, turn a channel's guide off, or go back to automatic. Where two sources list the same channel, the higher source wins, and **↑**/**↓** change the order.

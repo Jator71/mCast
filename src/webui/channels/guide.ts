@@ -6,6 +6,7 @@
 
 import { GUIDE_IDS, GUIDE_NONE_LABEL } from "../../routes/root/guidePanel.shared.ts";
 import type { GuideChannelOption, GuideChannelRow, GuideSource, GuideState } from "../../manorcast/guide/guide.shared.ts";
+import { compareGuideOptions, rankGuideOptions } from "../../manorcast/guide/guideRank.shared.ts";
 import { escapeHtml, html, joinMarkup } from "../../utils/rules/markup.shared.ts";
 import { extractErrorMessage, readBody, sendBodiless, sendJson, thrownMessage } from "../kit/answers.ts";
 import type { Answer } from "../kit/answers.ts";
@@ -140,6 +141,35 @@ function renderRows(): void {
     joinMarkup(rows.map((row) => renderRow(row, sources))));
 }
 
+// Writes the picker's list: No guide, then the guide channels in the order given.
+function writeOptions(list: HTMLElement, order: readonly GuideChannelOption[]): void {
+
+  const sources = current?.sources ?? [];
+
+  placeMarkup(list, joinMarkup([ html("<option value=\"", GUIDE_NONE_LABEL, "\"></option>"),
+    ...order.map((option) => html("<option value=\"", escapeHtml(labelOf(option, sources)), "\"></option>")) ]));
+}
+
+// Orders the picker's list for the row whose input took the focus: its current match, its likely matches, then every other guide channel A to Z.
+function onFocusIn(event: Event): void {
+
+  const target = event.target;
+  const list = byId(GUIDE_IDS.options, HTMLElement);
+
+  if(!(target instanceof HTMLInputElement) || !target.classList.contains("guide-pick") || !list || !current) {
+
+    return;
+  }
+
+  const key = target.closest<HTMLElement>("[data-guide-key]")?.dataset["guideKey"] ?? "";
+  const row = current.rows.find((entry) => entry.key === key);
+
+  if(row) {
+
+    writeOptions(list, rankGuideOptions(row, current.guideChannels));
+  }
+}
+
 // Writes the whole subtab from a state.
 function render(state: GuideState): void {
 
@@ -160,8 +190,7 @@ function render(state: GuideState): void {
 
   if(options) {
 
-    placeMarkup(options, joinMarkup([ html("<option value=\"", GUIDE_NONE_LABEL, "\"></option>"),
-      ...[...optionsByLabel.keys()].map((label) => html("<option value=\"", escapeHtml(label), "\"></option>")) ]));
+    writeOptions(options, [...state.guideChannels].sort(compareGuideOptions));
   }
 
   if(refresh) {
@@ -461,6 +490,7 @@ export function startGuide(signal: AbortSignal): void {
   panel.addEventListener("click", onClick, { signal });
   panel.addEventListener("change", onChange, { signal });
   panel.addEventListener("submit", onSubmit, { signal });
+  panel.addEventListener("focusin", onFocusIn, { signal });
   byId(GUIDE_IDS.filter, HTMLInputElement)?.addEventListener("input", renderRows, { signal });
 
   document.addEventListener("click", (event) => {
