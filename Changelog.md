@@ -5,7 +5,11 @@ All notable changes to this project will be documented in this file.
 mCast (called ManorCast before 0.2.4) is numbered on its own, by generation: 0.1 was the private fork of PrismCast 1.14, and 0.2 is this public fork of PrismCast 2.0.1. The 1.x and 2.x
 entries below the mCast and ManorCast ones are HJD's, for the PrismCast releases mCast is built on.
 
-## 0.3.1 (2026-12-14)
+## 0.3.2 (2026-12-17)
+  * Fix: LG Channels started on a still picture until it was clicked, and once playing flipped between the full picture and LG's page layout every second or two. mCast now starts LG's player itself and pins it to the full picture with a stylesheet LG's page can't undo, and keeps the player's controls out of the capture.
+
+## 0.3.1 (2026-12-17)
+  * New: **LG Channels** (lgchannels.com) as captured channels. Use LG's share link for the channel as its URL, or `https://lgchannels.com/` with the channel ID in Channel Selector. mCast hands LG's page the channel before it loads, so reloads come back to the same channel, and LG channels are always captured (no Force capture needed). LG's Terms of Use block playback until accepted: accept them once in mCast's browser through noVNC. Until then a tune fails with a message saying so instead of capturing the Terms screen. Not yet tested through ad breaks.
   * Change: the Guide tab's manual guide picker lists the channel's current match first, then its likely matches, then every other guide channel A to Z. Before, it listed them in the guide file's order. Likely matches are guide channels whose name equals or holds the channel's name, call signs that abbreviate it (NIKHD for Nickelodeon, NIKTON for Nicktoons, TNCK for TeenNick, TRAVHD for Travel Channel), and names that share a word with it.
 
 ## 0.3.0 (2026-12-14)

@@ -3,7 +3,7 @@
  * tuning.test.ts: Tests for LG Channels channel selection.
  */
 
-import { LG_TERMS_REASON, judgeLgPageState, lgChannelsStrategyEntry, readLgPageState, writeLgDeeplink } from "./tuning.ts";
+import { LG_TERMS_REASON, judgeLgPageState, lgChannelsStrategyEntry, playLgVideo, readLgPageState, writeLgDeeplink } from "./tuning.ts";
 import { describe, test } from "node:test";
 import type { ChannelSelectionProfile } from "../../types/index.ts";
 import type { LgPageState } from "./tuning.ts";
@@ -56,6 +56,26 @@ function makeStorage(initial: Record<string, string> = {}): Storage & { readonly
   };
 }
 
+// A document stand-in for the deeplink script's stylesheet: it records each style element appended, found again by id.
+function makePinDocument(): { readonly appended: { id: string; textContent: string }[]; readonly document: unknown } {
+
+  const appended: { id: string; textContent: string }[] = [];
+  const root = { appendChild: (element: { id: string; textContent: string }): void => { appended.push(element); } };
+
+  return {
+
+    appended,
+    document: {
+
+      addEventListener: (): void => { /* DOMContentLoaded never fires in the row. */ },
+      createElement: (): { id: string; textContent: string } => ({ id: "", textContent: "" }),
+      documentElement: root,
+      getElementById: (id: string): unknown => appended.find((element) => element.id === id) ?? null,
+      head: null
+    }
+  };
+}
+
 const BASE_STATE: LgPageState = { recentChannel: null, termAgreed: null, termsShown: false, videoReadyState: -1 };
 
 describe("writeLgDeeplink", () => {
@@ -67,9 +87,17 @@ describe("writeLgDeeplink", () => {
 
     Object.assign(window, { top: window });
 
-    withGlobals({ location: { hostname: "lgchannels.com" }, sessionStorage, window }, () => { writeLgDeeplink("wildearthus_wildearthus_US"); });
+    const pinDocument = makePinDocument();
+
+    withGlobals({ document: pinDocument.document, location: { hostname: "lgchannels.com" }, sessionStorage, window }, () => {
+
+      writeLgDeeplink("wildearthus_wildearthus_US");
+      writeLgDeeplink("wildearthus_wildearthus_US");
+    });
 
     assert.deepEqual(Object.fromEntries(sessionStorage.map), { "deeplink-chId": "wildearthus_wildearthus_US", "deeplink-processed": "1", "deeplink-target": "detail" });
+    assert.equal(pinDocument.appended.length, 1, "the player pin stylesheet goes in once");
+    assert.match(pinDocument.appended[0]?.textContent ?? "", /video\.vjs-tech[^}]*position: fixed !important/);
   });
 
   test("leaves other sites and frames alone", () => {
@@ -114,6 +142,24 @@ describe("readLgPageState", () => {
     const state = withGlobals({ HTMLElement: FakeElement, document, localStorage }, readLgPageState);
 
     assert.deepEqual(state, { recentChannel: null, termAgreed: null, termsShown: false, videoReadyState: -1 });
+  });
+});
+
+describe("playLgVideo", () => {
+
+  test("unmutes and plays a paused video, and leaves a playing one alone", () => {
+
+    let plays = 0;
+    const video = { muted: true, paused: true, play: async (): Promise<void> => { plays++; }, volume: 0.2 };
+    const document = { querySelector: (): unknown => video };
+
+    assert.equal(withGlobals({ document }, playLgVideo), true);
+    assert.deepEqual([ video.muted, video.volume, plays ], [ false, 1, 1 ]);
+
+    video.paused = false;
+    assert.equal(withGlobals({ document }, playLgVideo), false);
+    assert.equal(plays, 1);
+    assert.equal(withGlobals({ document: { querySelector: (): null => null } }, playLgVideo), false, "no video, nothing to play");
   });
 });
 

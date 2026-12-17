@@ -292,14 +292,16 @@ export const PROVIDER_PROFILES: Record<string, SiteProfile> = {
   },
 
   // mCast: Profile for LG Channels (lgchannels.com), LG's free ad-supported service. The lgChannels strategy hands the application its channel through the
-  // sessionStorage deeplink it reads on load and loads the bare home page, and refuses a tune LG's Terms of Use block. The player is video.js with one video.
+  // sessionStorage deeplink it reads on load and loads the bare home page, and refuses a tune LG's Terms of Use block. The player is video.js with one video,
+  // which loads paused with no data, so the profile takes the first video rather than waiting for a ready one (a ready-video selection never picked it, so
+  // playback never started). hideSelector keeps video.js's controls, play button and poster out of the capture.
   lgChannels: {
 
     category: "multiChannel",
     channelSelection: { strategy: "lgChannels" },
     description: "LG Channels. Set the URL to LG's share link for the channel, or https://lgchannels.com/ with the channel id in Channel Selector.",
     extends: "standard",
-    selectReadyVideo: true,
+    hideSelector: ".vjs-control-bar, .vjs-big-play-button, .vjs-poster, .vjs-loading-spinner, .vjs-text-track-settings",
     summary: "LG Channels (share link or channel id)"
   }
 };
