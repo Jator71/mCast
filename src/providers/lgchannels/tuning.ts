@@ -279,48 +279,153 @@ async function loadChannel(page: Page, chId: string, budget: DocumentLoadBudget)
 
   await loadDocument(page, LG_CHANNELS_HOME, { ...budget, readiness: "load" });
   await settle(page, chId, budget.clock ?? systemClock);
-  await startLgPlayback(page);
+  await startLgPlayback(page, budget.clock ?? systemClock);
 }
 
 /**
- * Starts LG's player, which loads its channel paused behind a poster until it is clicked or played (seen 2026-12-17). Runs in the page. Exported so unit tests can
- * run it.
- * @returns Whether a paused video was told to play.
+ * What a look at LG's player reads, for the start's checks and its log line.
  */
-export function playLgVideo(): boolean {
+export interface LgPlayerState {
+
+  readonly error: Nullable<number>;
+  readonly networkState: number;
+  readonly paused: boolean;
+  readonly readyState: number;
+  readonly hasSource: boolean;
+}
+
+// How long the start waits after each attempt before it looks again, and how many looks it takes after each.
+const START_CHECK_MS = 1000;
+const START_CHECKS = 3;
+
+/**
+ * Reads LG's player. Runs in the page. Exported so unit tests can run it.
+ * @returns The player's state, or null with no video on the page.
+ */
+export function readLgPlayer(): Nullable<LgPlayerState> {
+
+  const video = document.querySelector("video");
+
+  if(!video) {
+
+    return null;
+  }
+
+  return { error: video.error?.code ?? null, hasSource: (video.currentSrc !== "") || (video.srcObject !== null), networkState: video.networkState,
+    paused: video.paused, readyState: video.readyState };
+}
+
+/**
+ * Starts LG's player the way its own code does, through video.js when the page exposes it and on the element otherwise, unmuted. Runs in the page. Exported so
+ * unit tests can run it.
+ * @returns Which route asked for play: "videojs", "element", or null when there is no paused video.
+ */
+export function playLgVideo(): Nullable<"element" | "videojs"> {
 
   const video = document.querySelector("video");
 
   if(!video?.paused) {
 
-    return false;
+    return null;
   }
 
   video.muted = false;
   video.volume = 1;
-  video.play().catch((): void => {
 
-    // The tune's own playback start and the monitor try again.
-  });
+  interface Player {
 
-  return true;
+    muted: (value: boolean) => void;
+    play: () => Promise<void> | undefined;
+  }
+
+  const videojs = (window as unknown as { videojs?: { getPlayer?: (el: Element) => Player | undefined } }).videojs;
+  const root = video.closest(".video-js");
+  const player = root ? videojs?.getPlayer?.(root) : undefined;
+
+  if(player) {
+
+    player.muted(false);
+    player.play()?.catch((): void => { /* The click below is the next attempt. */ });
+
+    return "videojs";
+  }
+
+  video.play().catch((): void => { /* The click below is the next attempt. */ });
+
+  return "element";
 }
 
 /**
- * Tells LG's paused player to play, logging the attempt. A page that cannot be read is left to the tune's own playback start.
+ * Starts LG's player, which loads its channel paused behind a poster until it is clicked (seen 2026-12-17: a play() on the element alone left it on the poster
+ * and the tune timed out, while a click in noVNC started it). The start asks for play through video.js, then, when the player is still not playing, clicks the
+ * video with a real mouse click as a person would. Each step's state is logged, so a tune that still sits on the poster says why.
  * @param page - The tune's page, on lgchannels.com.
+ * @param clock - The clock the waits run on.
  */
-async function startLgPlayback(page: Page): Promise<void> {
+async function startLgPlayback(page: Page, clock: Clock): Promise<void> {
+
+  const playing = (state: Nullable<LgPlayerState>): boolean => (state !== null) && !state.paused && (state.readyState >= 2);
+
+  const watch = async (): Promise<Nullable<LgPlayerState>> => {
+
+    let state: Nullable<LgPlayerState> = null;
+
+    for(let look = 0; look < START_CHECKS; look++) {
+
+      // eslint-disable-next-line no-await-in-loop -- Each look follows the last by the check interval.
+      await clock.delay(START_CHECK_MS);
+
+      // eslint-disable-next-line no-await-in-loop -- As above.
+      state = await evaluateWithAbort(page, readLgPlayer);
+
+      if(playing(state)) {
+
+        break;
+      }
+    }
+
+    return state;
+  };
 
   try {
 
-    if(await evaluateWithAbort(page, playLgVideo)) {
+    const before = await evaluateWithAbort(page, readLgPlayer);
 
-      LOG.debug("tuning:lgchannels", "Started LG Channels' paused player.");
+    if(playing(before)) {
+
+      return;
     }
+
+    const route = await evaluateWithAbort(page, playLgVideo);
+    const afterPlay = await watch();
+
+    LOG.info("LG Channels player after play() via %s: %s.", route ?? "nothing (not paused)", JSON.stringify(afterPlay));
+
+    if(playing(afterPlay)) {
+
+      return;
+    }
+
+    // A real click, the gesture that started the player by hand. The pinned video fills the viewport, so its center is on the video.
+    const handle = await page.$("video");
+
+    if(!handle) {
+
+      return;
+    }
+
+    try {
+
+      await handle.click();
+    } finally {
+
+      void handle.dispose();
+    }
+
+    LOG.info("LG Channels player after a click: %s.", JSON.stringify(await watch()));
   } catch(error) {
 
-    LOG.debug("tuning:lgchannels", "Could not start LG Channels' player: %s.", formatError(error));
+    LOG.warn("Could not start LG Channels' player: %s.", formatError(error));
   }
 }
 
