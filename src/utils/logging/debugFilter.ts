@@ -197,6 +197,7 @@ export const DEBUG_CATEGORIES: readonly DebugCategory[] = [
   { category: "tuning:fox", description: "Fox.com guide grid: console bridge, page errors, request failures, channel-switch diagnostics." },
   { category: "tuning:hbo", description: "HBO Max: hub entry, channel rail, navigation." },
   { category: "tuning:hulu", description: "Hulu Live guide grid: binary search, cache, click retries." },
+  { category: "tuning:lgchannels", description: "LG Channels: deeplink channel id, Terms of Use check." },
   { category: "tuning:philo", description: "Philo guide: lineup read from the guide query, cache, channel links." },
   { category: "tuning:selector", description: "Channel selector resolution: a category resolved to an identifier, persisted to the channel store, unresolved reasons." },
   { category: "tuning:sling", description: "Sling TV guide grid: binary search, cache, click retries." },

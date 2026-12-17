@@ -27,6 +27,7 @@ import { hboProvider } from "../../providers/hbomax/tuning.ts";
 import { huluProvider } from "../../providers/hulu/tuning.ts";
 import { isChannelSelectionProfile } from "../../types/index.ts";
 import { isPageWaitError } from "../page/pageWait.ts";
+import { lgChannelsStrategyEntry } from "../../providers/lgchannels/tuning.ts";
 import { listStreamPages } from "../../streaming/registry.ts";
 import { philoProvider } from "../../providers/philo/tuning.ts";
 import { registerProviderModuleProfile } from "../../config/profiles/siteProfiles.ts";
@@ -90,6 +91,7 @@ const providersBySignIn: ReadonlyMap<string, ProviderModule> = new Map(providerM
 // Strategy dispatch registry. Derived from provider modules (keyed by strategyName) plus generic strategies that are not provider-level registrations.
 const strategies: Record<string, ChannelStrategyEntry> = Object.fromEntries([
   ...providerModules.map((p) => [ p.strategyName, p.strategy ]),
+  [ "lgChannels", lgChannelsStrategyEntry ],
   [ "thumbnailRow", thumbnailRowStrategy ],
   [ "tileClick", tileClickStrategy ]
 ]) as Record<string, ChannelStrategyEntry>;

@@ -37,6 +37,8 @@ export const SITE_ROWS: Readonly<Record<string, BuiltinDomainConfig>> = {
   "golfchannel.com": { profile: "standard", service: "Golf Channel" },
   "history.com": { profile: "standard", service: "History.com" },
   "lakeshorepbs.org": { iconUrl: "https://video.lakeshorepbs.org/favicons/favicon-180x180.png", profile: "embeddedPlayer", service: "Lakeshore PBS" },
+  // mCast: LG Channels. Its channels load the bare home page with the channel handed over in sessionStorage (providers/lgchannels/), and are always captured.
+  "lgchannels.com": { iconUrl: "https://lgchannels.com/lgch_logo_new.png", profile: "lgChannels", service: "LG Channels" },
   "ms.now": { iconUrl: "https://www.ms.now/wp-content/uploads/2025/10/cropped-msnow-logo-favicon.webp?w=180", profile: "dynamic", service: "MS NOW" },
   "mylifetime.com": { profile: "standard", service: "Lifetime" },
   "nationalgeographic.com": { profile: "multiChannelThumbnails", service: "Nat Geo" },
