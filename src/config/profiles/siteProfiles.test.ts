@@ -33,6 +33,7 @@ const RESOLVED_FLAGS: Readonly<Record<string, ResolvedSiteProfile>> = {
   embeddedDynamicMultiVideo: { ...DEFAULT_FLAGS, needsIframeHandling: true, selectReadyVideo: true, waitForNetworkIdle: true },
   embeddedPlayer: { ...DEFAULT_FLAGS, needsIframeHandling: true },
   embeddedVolumeLock: { ...DEFAULT_FLAGS, lockVolumeProperties: true, needsIframeHandling: true },
+  lgChannels: { ...DEFAULT_FLAGS, channelSelection: { strategy: "lgChannels" }, selectReadyVideo: true },
   multiChannelThumbnails: { ...DEFAULT_FLAGS, channelSelection: { matchSelector: "img[src*=\"{channel}\" i]", strategy: "thumbnailRow" }, selectReadyVideo: true,
     waitForNetworkIdle: true },
   multiChannelTiles: { ...DEFAULT_FLAGS, channelSelection: { matchSelector: "img[src*=\"{channel}\" i]", strategy: "tileClick" }, selectReadyVideo: true },

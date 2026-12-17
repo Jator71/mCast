@@ -289,6 +289,18 @@ export const PROVIDER_PROFILES: Record<string, SiteProfile> = {
     hideSelector: ".controls__footer__wrapper",
     selectReadyVideo: true,
     summary: "Disney+ (tile + play button, needs selector)"
+  },
+
+  // mCast: Profile for LG Channels (lgchannels.com), LG's free ad-supported service. The lgChannels strategy hands the application its channel through the
+  // sessionStorage deeplink it reads on load and loads the bare home page, and refuses a tune LG's Terms of Use block. The player is video.js with one video.
+  lgChannels: {
+
+    category: "multiChannel",
+    channelSelection: { strategy: "lgChannels" },
+    description: "LG Channels. Set the URL to LG's share link for the channel, or https://lgchannels.com/ with the channel id in Channel Selector.",
+    extends: "standard",
+    selectReadyVideo: true,
+    summary: "LG Channels (share link or channel id)"
   }
 };
 
