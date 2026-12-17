@@ -3,7 +3,7 @@
  * tuning.test.ts: Tests for LG Channels channel selection.
  */
 
-import { LG_TERMS_REASON, judgeLgPageState, lgChannelsStrategyEntry, playLgVideo, readLgPageState, writeLgDeeplink } from "./tuning.ts";
+import { LG_TERMS_REASON, judgeLgPageState, lgChannelsStrategyEntry, playLgVideo, readLgPageState, readLgPlayer, writeLgDeeplink } from "./tuning.ts";
 import { describe, test } from "node:test";
 import type { ChannelSelectionProfile } from "../../types/index.ts";
 import type { LgPageState } from "./tuning.ts";
@@ -147,19 +147,43 @@ describe("readLgPageState", () => {
 
 describe("playLgVideo", () => {
 
-  test("unmutes and plays a paused video, and leaves a playing one alone", () => {
+  test("plays a paused video through video.js when the page has it, unmuted", () => {
+
+    const calls: string[] = [];
+    const root = {};
+    const video = { closest: (): unknown => root, muted: true, paused: true, play: async (): Promise<void> => { calls.push("element"); }, volume: 0.2 };
+    const player = { muted: (value: boolean): void => { calls.push("muted " + String(value)); }, play: async (): Promise<void> => { calls.push("player"); } };
+    const videojs = { getPlayer: (el: unknown): unknown => ((el === root) ? player : undefined) };
+
+    assert.equal(withGlobals({ document: { querySelector: (): unknown => video }, window: { videojs } }, playLgVideo), "videojs");
+    assert.deepEqual(calls, [ "muted false", "player" ]);
+    assert.deepEqual([ video.muted, video.volume ], [ false, 1 ]);
+  });
+
+  test("plays the element without video.js, and leaves a playing video or no video alone", () => {
 
     let plays = 0;
-    const video = { muted: true, paused: true, play: async (): Promise<void> => { plays++; }, volume: 0.2 };
+    const video = { closest: (): null => null, muted: true, paused: true, play: async (): Promise<void> => { plays++; }, volume: 1 };
     const document = { querySelector: (): unknown => video };
 
-    assert.equal(withGlobals({ document }, playLgVideo), true);
-    assert.deepEqual([ video.muted, video.volume, plays ], [ false, 1, 1 ]);
+    assert.equal(withGlobals({ document, window: {} }, playLgVideo), "element");
+    assert.equal(plays, 1);
 
     video.paused = false;
-    assert.equal(withGlobals({ document }, playLgVideo), false);
-    assert.equal(plays, 1);
-    assert.equal(withGlobals({ document: { querySelector: (): null => null } }, playLgVideo), false, "no video, nothing to play");
+    assert.equal(withGlobals({ document, window: {} }, playLgVideo), null);
+    assert.equal(withGlobals({ document: { querySelector: (): null => null }, window: {} }, playLgVideo), null);
+  });
+});
+
+describe("readLgPlayer", () => {
+
+  test("reads the player's state, and null with no video", () => {
+
+    const video = { currentSrc: "blob:https://lgchannels.com/x", error: null, networkState: 2, paused: true, readyState: 0, srcObject: null };
+
+    assert.deepEqual(withGlobals({ document: { querySelector: (): unknown => video } }, readLgPlayer),
+      { error: null, hasSource: true, networkState: 2, paused: true, readyState: 0 });
+    assert.equal(withGlobals({ document: { querySelector: (): null => null } }, readLgPlayer), null);
   });
 });
 
