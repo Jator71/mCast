@@ -889,6 +889,19 @@ export function wouldBeCustomSource(canonicalKey: string, binding: Pick<Channel,
 }
 
 /**
+ * mCast: labels a custom source on a catalog channel. A URL on a service mCast knows names that service, "LG Channels (custom)", so the source reads as the
+ * service it tunes; any other URL names its domain, "Custom (example.com)". Either way the label stays apart from the service's own, as a custom source's must.
+ * @param url - The custom source's URL.
+ * @returns The label.
+ */
+export function customSourceLabel(url: string): string {
+
+  const builtin = readBuiltinDomainField(url, "service");
+
+  return builtin ? builtin + " (custom)" : "Custom (" + extractDomain(url) + ")";
+}
+
+/**
  * Composes a channel's sources from its merged entry and its variants' merged entries, the one statement of what a channel's list holds, which every service-group
  * build and every write of the channels file read. It reads the catalog and the profile and domain lookups the labels and tags call, logs nothing and writes no
  * module state, so a write composes a channel from its own draft as the build composes it from the merged map.
@@ -896,7 +909,8 @@ export function wouldBeCustomSource(canonicalKey: string, binding: Pick<Channel,
  * A user override of a predefined channel (same key, different object reference) splits by whether it sits on a service the catalog entry or a variant already
  * reaches. In Scenario A the user customized properties (station ID, tags, etc.) but the binding still reads such a service, so the own entry keeps that service's
  * label, with a visual override indicator in the table. In Scenario B the user set a genuinely non-standard binding: the own entry is the custom source, labeled
- * "Custom (domain)", and the original follows under the :predefined key, a path back to the original service without reverting the user's other customizations.
+ * by customSourceLabel ("LG Channels (custom)", or "Custom (domain)" for a site mCast does not know), and the original follows under the :predefined key, a path
+ * back to the original service without reverting the user's other customizations.
  * The variants follow by key, a user-keyed copy of an entry the channel holds left out, because two sources tuning exactly the same thing would only repeat a
  * failed tune. Every catalog variant's tuning is held before the walk, so a copy adds no source whichever key sorts first, and a catalog variant always adds its
  * entry.
@@ -920,7 +934,7 @@ SourceEntry[] {
 
   if(predefined && !isOnEntryService(canonical, [ predefined, ...sorted.map(([ , variant ]) => variant) ])) {
 
-    sources.push(sourceEntry(canonicalKey, "Custom (" + extractDomain(canonical.url) + ")", canonical, true),
+    sources.push(sourceEntry(canonicalKey, customSourceLabel(canonical.url), canonical, true),
       sourceEntry(canonicalKey + PREDEFINED_SUFFIX, predefined.service ?? getServiceDisplayName(predefined.url), predefined, false));
     tunings.add(tuningOf(predefined));
   } else {

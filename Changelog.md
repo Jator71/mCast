@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 mCast (called ManorCast before 0.2.4) is numbered on its own, by generation: 0.1 was the private fork of PrismCast 1.14, and 0.2 is this public fork of PrismCast 2.0.1. The 1.x and 2.x
 entries below the mCast and ManorCast ones are HJD's, for the PrismCast releases mCast is built on.
 
+## 0.3.6 (2026-12-18)
+  * Change: a custom source on a built-in channel is named after its service when mCast knows the site, such as **LG Channels (custom)** or **Fox One (custom)**, instead of **Custom (lgchannels.com)**. A URL on a site mCast doesn't know still reads **Custom (domain)**.
+  * Fix: an LG Channels source added to a built-in channel kept the built-in's Channel Selector (Philo's "Love Nature", for one), and the capture then tried to open LG on a channel called "Love Nature". When the LG address names a channel (LG's share link, or `?chId=`), the address now wins and the Channel Selector is ignored. Passthrough already read the address first.
+
 ## 0.3.5 (2026-12-18)
   * New: **LG Channels Mode** (Settings > General > Free channel services, or `MANORCAST_LG_CHANNELS_MODE`). **Capture** works as before. **Passthrough** plays LG channels with no Chrome at all: mCast looks the channel up in LG's own lineup and sends HLS players (Emby, Jellyfin, Channels DVR's M3U source) straight to LG's stream, and gives MPEG-TS (HDHomeRun) clients the same stream through an FFmpeg copy, with no re-encode. LG's Terms of Use don't apply to passthrough, passthrough streams don't use a tuner and don't show under Current Streams, and a channel with Force capture on is still captured. If LG's lineup can't be read, the channel is captured instead. The setting applies to the next tune, with no restart. Capture stays the default.
 

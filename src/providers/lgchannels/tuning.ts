@@ -76,6 +76,10 @@ interface InstalledDeeplink {
 
 const installed = new WeakMap<Page, InstalledDeeplink>();
 
+// mCast: the pages whose deeplink came from the channel's address. An address that names a channel wins over Channel Selector, so a built-in channel whose
+// custom LG source keeps the built-in's own Channel Selector (Philo's "Love Nature", say) still tunes the channel its address names.
+const addressed = new WeakSet<Page>();
+
 /**
  * New-document script that hands LG's application its channel. Crosses the evaluateOnNewDocument boundary by source serialization, so it is self-contained.
  * Exported so unit tests can run it.
@@ -446,7 +450,16 @@ async function startLgPlayback(page: Page, clock: Clock): Promise<void> {
  */
 async function navigateLgChannels(page: Page, url: string, budget: DocumentLoadBudget): Promise<void> {
 
-  const chId = lgChannelIdFromUrl(url) ?? installed.get(page)?.chId ?? null;
+  const fromAddress = lgChannelIdFromUrl(url);
+  const chId = fromAddress ?? installed.get(page)?.chId ?? null;
+
+  if(fromAddress) {
+
+    addressed.add(page);
+  } else if(!chId) {
+
+    addressed.delete(page);
+  }
 
   if(chId) {
 
@@ -460,7 +473,8 @@ async function navigateLgChannels(page: Page, url: string, budget: DocumentLoadB
 
 /**
  * The strategy's execute hook, for a channel whose Channel Selector holds its channel id (or a share link). The navigator has already loaded LG's home page; when
- * the page does not already carry this channel's deeplink, it is installed and the home page loaded again.
+ * the page does not already carry this channel's deeplink, it is installed and the home page loaded again. When the channel's address named a channel, the
+ * address wins and Channel Selector is not read.
  * @param page - The tune's page.
  * @param profile - The profile, whose channel selector is the channel id.
  * @param options - The clock the load runs on.
@@ -469,6 +483,19 @@ async function navigateLgChannels(page: Page, url: string, budget: DocumentLoadB
 async function lgChannelsStrategy(page: Page, profile: ChannelSelectionProfile, { clock = systemClock }: GuideRunOptions = {}): Promise<ChannelSelectorResult> {
 
   const selector = profile.channelSelector;
+  const fromAddress = addressed.has(page) ? installed.get(page)?.chId : undefined;
+
+  // The channel's address already named the channel the page is on, so Channel Selector has nothing to add.
+  if(fromAddress) {
+
+    if(selector.trim() !== fromAddress) {
+
+      LOG.debug("tuning:lgchannels", "The address names LG channel %s, so Channel Selector \"%s\" is not used.", fromAddress, selector);
+    }
+
+    return { success: true };
+  }
+
   const chId = lgChannelIdFromUrl(selector) ?? cleanLgChannelId(selector);
 
   if(!chId) {
