@@ -94,6 +94,7 @@ export interface UserStreamingConfig {
   captureAtPreset?: boolean;
   captureCodecs?: string[];
   frameRate?: number;
+  lgChannelsMode?: string;
   maxConcurrentStreams?: number;
   maxNavigationRetries?: number;
   navigationTimeout?: number;

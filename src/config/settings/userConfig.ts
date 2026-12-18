@@ -192,6 +192,7 @@ export const DEFAULTS: Config = {
     captureAtPreset: false,
     captureCodecs: [ CAPTURE_BASELINE_CODEC, "hevc" ],
     frameRate: 60,
+    lgChannelsMode: "capture",
     maxConcurrentStreams: 10,
     tuners: 0,
     maxNavigationRetries: 4,

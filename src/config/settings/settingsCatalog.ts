@@ -7,6 +7,7 @@ import { HTTP_LOG_LEVELS, PAGE_WAIT_LIMIT_MS, VIDEO_BITRATE_MODES } from "../../
 import type { Nullable, ReactivityClass } from "../../types/index.ts";
 import { BROWSER_IDENTITY_MODES } from "../../manorcast/identityModes.ts";
 import { BYTES_PER_MEGABYTE } from "../../utils/index.ts";
+import { LG_CHANNELS_MODES } from "../../providers/lgchannels/address.ts";
 import { getValidPresetIds } from "./presets.ts";
 
 /* The millisecond spans the configuration states more than once: the upper bounds several bounded settings share, and the rolling windows DEFAULTS opens in
@@ -678,6 +679,19 @@ export const CONFIG_METADATA: Record<string, SettingMetadata[]> = {
       path: "streaming.tuners",
       reactivity: "live",
       type: "integer"
+    },
+    {
+
+      description: "How LG Channels is served. Capture plays LG's web player in Chrome and captures it, like any other channel. Passthrough hands " +
+        "your player LG's own stream instead, with no Chrome tab, no capture and no re-encode: HLS clients are redirected to it, and MPEG-TS (HDHomeRun) " +
+        "clients get it through an FFmpeg copy. Passthrough streams don't use a tuner and don't show under Current Streams. A channel with Force capture " +
+        "on is always captured.",
+      envVar: "MANORCAST_LG_CHANNELS_MODE",
+      label: "LG Channels Mode",
+      path: "streaming.lgChannelsMode",
+      reactivity: "live",
+      type: "string",
+      validValues: [...LG_CHANNELS_MODES]
     },
     {
 

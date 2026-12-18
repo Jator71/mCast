@@ -8,14 +8,15 @@ import type { Request, Response } from "express";
 import { StreamSetupError, isBrowserRefusal } from "../setup/setupFailure.ts";
 import { claimPretunedStream, getStream, updateLastAccess } from "../registry.ts";
 import { describeSetupFailure, sendSetupFailure, sendValidationError } from "./refusals.ts";
+import { findLgPassthrough, joinChannelStream, readTuneRequest, validateChannel } from "./hls.ts";
 import { getNamedInitSegment, waitForInitSegment } from "../hlsSegments.ts";
-import { joinChannelStream, readTuneRequest, validateChannel } from "./hls.ts";
 import { registerClient, unregisterClient } from "../clients.ts";
 import { CONFIG } from "../../config/settings/configuration.ts";
 import type { Nullable } from "../../types/index.ts";
 import type { StreamRegistryEntry } from "../registry.ts";
 import { getStreamClock } from "../streamClock.ts";
 import { initializeStream } from "../setup/registration.ts";
+import { relayLgStreamAsMpegTs } from "./lgPassthrough.ts";
 
 /* This module provides a continuous MPEG-TS byte stream for HDHomeRun-compatible clients (such as Plex) that expect raw MPEG-TS when tuning a channel. It supports
  * multiple delivery modes:
@@ -73,6 +74,14 @@ export async function handleMpegTsStream(req: Request, res: Response): Promise<v
   if(!channelName) {
 
     sendTextError(res, 400, "Channel name is required.");
+
+    return;
+  }
+
+  // mCast: an LG Channels channel in passthrough mode is copied from LG's own stream, with no capture.
+  const lgChannelId = findLgPassthrough(channelName, req);
+
+  if(lgChannelId && (await relayLgStreamAsMpegTs(channelName, lgChannelId, req, res))) {
 
     return;
   }

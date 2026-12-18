@@ -74,7 +74,8 @@ describe("reactivity classification", () => {
       "streaming.videoBitrateMode", "streaming.videoBitsPerSecond" ] ],
 
     // Read per admission or per use.
-    [ "live", [ "streaming.maxConcurrentStreams", "streaming.maxNavigationRetries", "streaming.navigationTimeout", "streaming.tuners", "streaming.videoTimeout" ] ]
+    [ "live", [ "streaming.lgChannelsMode", "streaming.maxConcurrentStreams", "streaming.maxNavigationRetries", "streaming.navigationTimeout", "streaming.tuners",
+      "streaming.videoTimeout" ] ]
   ];
 
   const KNOWN_PROCESS_FIELD_CLASSES: readonly (readonly [ string, ReactivityClass ])[] = [

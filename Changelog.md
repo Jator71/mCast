@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 mCast (called ManorCast before 0.2.4) is numbered on its own, by generation: 0.1 was the private fork of PrismCast 1.14, and 0.2 is this public fork of PrismCast 2.0.1. The 1.x and 2.x
 entries below the mCast and ManorCast ones are HJD's, for the PrismCast releases mCast is built on.
 
+## 0.3.5 (2026-12-18)
+  * New: **LG Channels Mode** (Settings > General > Free channel services, or `MANORCAST_LG_CHANNELS_MODE`). **Capture** works as before. **Passthrough** plays LG channels with no Chrome at all: mCast looks the channel up in LG's own lineup and sends HLS players (Emby, Jellyfin, Channels DVR's M3U source) straight to LG's stream, and gives MPEG-TS (HDHomeRun) clients the same stream through an FFmpeg copy, with no re-encode. LG's Terms of Use don't apply to passthrough, passthrough streams don't use a tuner and don't show under Current Streams, and a channel with Force capture on is still captured. If LG's lineup can't be read, the channel is captured instead. The setting applies to the next tune, with no restart. Capture stays the default.
+
 ## 0.3.4 (2026-12-17)
   * Fix: one LG Channels tune held the GPU's Render engine near 95%. LG's guide and animations kept repainting behind the player, and mCast's Chrome draws every repaint at once (its frame-rate limit is off for 60 fps capture). mCast now hides the rest of LG's page and stops its animations, so only the video is drawn.
 
