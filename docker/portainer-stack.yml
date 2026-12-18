@@ -1,10 +1,10 @@
-# mTuner 0.2 - Portainer stack
+# mTuner - Portainer stack
 # Portainer > Stacks > Add stack > Web editor, paste this, then Deploy the stack.
 # Persistent data (settings, channels, logins, tuner profiles) lives in /opt/docker/mtuner/data on the host.
 # Before deploying: sudo mkdir -p /opt/docker/mtuner/data
 services:
   mtuner:
-    image: ghcr.io/jator71/mtuner:latest   # or pin a release, e.g. :0.2.2
+    image: ghcr.io/jator71/mtuner:latest   # or pin a release, e.g. :0.3.9
     container_name: mtuner
     hostname: mtuner
     shm_size: "2gb"                           # Chrome needs a large /dev/shm
