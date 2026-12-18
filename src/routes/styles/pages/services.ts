@@ -175,7 +175,7 @@ export function generateServicesStyles(): string {
     ".export-divider { margin-top: 14px; }",
     ".export-hint { margin: 4px 0 0 28px; color: var(--text-secondary); font-size: var(--type-hint); }",
 
-    /* mCast's Guide subtab: its lede, then its three sections under the Dashboard's title chips, each a card: the guide link, the sources with the add row
+    /* mTuner's Guide subtab: its lede, then its three sections under the Dashboard's title chips, each a card: the guide link, the sources with the add row
      * beneath them, and the channel table with its filter. A source's row holds its name, kind, where it comes from and what it lists, its acts at its end.
      */
     ".guide-panel { max-width: 1100px; }",

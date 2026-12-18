@@ -431,11 +431,11 @@ async function listenMainServer(app: Express): Promise<Server> {
 
     if(error.code === "EADDRINUSE") {
 
-      LOG.error("Cannot start mCast: port %s on %s is already in use. Stop the conflicting service or choose a different port.",
+      LOG.error("Cannot start mTuner: port %s on %s is already in use. Stop the conflicting service or choose a different port.",
         CONFIG.server.port, CONFIG.server.host);
     } else {
 
-      LOG.error("Failed to start the mCast HTTP server: %s.", formatError(error));
+      LOG.error("Failed to start the mTuner HTTP server: %s.", formatError(error));
     }
 
     reject(error);
@@ -450,10 +450,10 @@ async function listenMainServer(app: Express): Promise<Server> {
     httpServer.removeListener("error", onBindError);
     httpServer.on("error", (error: NodeJS.ErrnoException): void => {
 
-      LOG.error("mCast HTTP server encountered a socket error: %s.", formatError(error));
+      LOG.error("mTuner HTTP server encountered a socket error: %s.", formatError(error));
     });
 
-    LOG.info("mCast is now listening on %s:%s.", CONFIG.server.host, CONFIG.server.port);
+    LOG.info("mTuner is now listening on %s:%s.", CONFIG.server.host, CONFIG.server.port);
 
     resolve(httpServer);
   });
@@ -773,9 +773,9 @@ export async function startServer(parsedArgs: ParsedArgs): Promise<void> {
 
   if(!ffmpegPath) {
 
-    LOG.error("FFmpeg is not available. mCast needs FFmpeg to encode the startup picture, to serve MPEG-TS streams and to encode capture audio where " +
+    LOG.error("FFmpeg is not available. mTuner needs FFmpeg to encode the startup picture, to serve MPEG-TS streams and to encode capture audio where " +
       "Chrome has no AAC encoder.");
-    LOG.error("Install FFmpeg in the system PATH and start mCast again.");
+    LOG.error("Install FFmpeg in the system PATH and start mTuner again.");
 
     process.exit(1);
   }
@@ -797,10 +797,10 @@ export async function startServer(parsedArgs: ParsedArgs): Promise<void> {
   await loadTuneHistory();
   installTuneHistory();
 
-  // mCast: load the guide sources and their channels, and start the refresh check that downloads each URL source on its interval.
+  // mTuner: load the guide sources and their channels, and start the refresh check that downloads each URL source on its interval.
   await startGuide();
 
-  // mCast: hand the memory of ended streams back to the system, since an idle server runs no collection of its own.
+  // mTuner: hand the memory of ended streams back to the system, since an idle server runs no collection of its own.
   startMemoryReclaimer();
 
   // Install the reactive bridge that translates health/auth state changes into channel table patches over SSE. Channel row HTML has a single source of truth -
@@ -1008,7 +1008,7 @@ export function handleStartupFailure(error: unknown, deps: StartupFailureDeps = 
     return;
   }
 
-  LOG.error("mCast could not start: %s.", formatError(error));
+  LOG.error("mTuner could not start: %s.", formatError(error));
 
   deps.exit(1);
 }

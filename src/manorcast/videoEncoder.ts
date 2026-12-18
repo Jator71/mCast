@@ -1,4 +1,4 @@
-/* mCast addition (not part of PrismCast).
+/* mTuner addition (not part of PrismCast).
  *
  * videoEncoder.ts: Which encoder a capture's video takes, and the FFmpeg child that encodes it when the host does.
  *
@@ -232,8 +232,8 @@ let lastCpu: { at: number; usage: NodeJS.CpuUsage } | null = null;
 
 /**
  * Describes the host's load for a drop warning, so a log shows which side fell behind: the system's one-minute load average against its CPU count (a load at or
- * past the count means the CPU is saturated, so FFmpeg waits for a core), mCast's own process CPU since the last description, and the event loop's worst delay
- * (a long delay means mCast's own thread is the one falling behind feeding FFmpeg).
+ * past the count means the CPU is saturated, so FFmpeg waits for a core), mTuner's own process CPU since the last description, and the event loop's worst delay
+ * (a long delay means mTuner's own thread is the one falling behind feeding FFmpeg).
  * @param now - The clock, in milliseconds.
  * @returns The description.
  */
@@ -254,6 +254,6 @@ export function describeHostLoad(now: () => number = (): number => systemClock.m
   lastCpu = { at, usage };
   loopDelay.reset();
 
-  return "Host load " + (loadavg()[0] ?? 0).toFixed(1) + " on " + String(availableParallelism()) + " CPUs, mCast process " +
+  return "Host load " + (loadavg()[0] ?? 0).toFixed(1) + " on " + String(availableParallelism()) + " CPUs, mTuner process " +
     ((cpuPercent === null) ? "CPU measuring" : String(cpuPercent) + "% CPU") + ", event loop delay up to " + String(delayMs) + " ms";
 }

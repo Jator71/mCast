@@ -1,4 +1,4 @@
-/* Copyright(C) 2026, mCast contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
+/* Copyright(C) 2026, mTuner contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
  * address.test.ts: Tests for LG Channels channel addresses.
  */
@@ -61,7 +61,7 @@ describe("lgChannelIdFromUrl", () => {
     assert.equal(lgChannelIdFromUrl("https://lgchannels.com/?" + Buffer.from("target=detail").toString("base64")), null);
   });
 
-  test("round-trips the share link mCast builds", () => {
+  test("round-trips the share link mTuner builds", () => {
 
     assert.equal(lgChannelIdFromUrl(lgChannelsShareLink("bbcearth_bbce5_US")), "bbcearth_bbce5_US");
   });

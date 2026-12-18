@@ -1,4 +1,4 @@
-/* mCast addition (not part of PrismCast).
+/* mTuner addition (not part of PrismCast).
  *
  * pageTuner.test.ts: Unit tests for the tuner a page records and the release that hands it back as the page leaves management.
  */

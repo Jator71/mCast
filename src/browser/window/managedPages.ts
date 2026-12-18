@@ -104,7 +104,7 @@ export function registerManagedPage(page: Page, options: { inFlight?: boolean } 
  */
 export function unregisterManagedPage(page: Page): void {
 
-  // mCast: a page leaving management is about to close, so a dedicated-screen tuner it holds is handed back now rather than at its close event, which the next
+  // mTuner: a page leaving management is about to close, so a dedicated-screen tuner it holds is handed back now rather than at its close event, which the next
   // tune may not wait for.
   releasePageTuner(page);
 

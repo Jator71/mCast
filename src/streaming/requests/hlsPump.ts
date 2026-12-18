@@ -1,4 +1,4 @@
-/* Copyright(C) 2026, mCast contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
+/* Copyright(C) 2026, mTuner contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
  * hlsPump.ts: Reads a live HLS media playlist in Node and writes its segments, in order, to a stream.
  */
@@ -8,7 +8,7 @@ import type { Nullable } from "../../types/index.ts";
 import type { Writable } from "node:stream";
 import { systemClock } from "homebridge-plugin-utils";
 
-/* mCast: FFmpeg's own HLS reader refuses some services' streams ("Invalid data found when processing input" on LG Channels' Amagi streams, which VLC and Node read
+/* mTuner: FFmpeg's own HLS reader refuses some services' streams ("Invalid data found when processing input" on LG Channels' Amagi streams, which VLC and Node read
  * without trouble). So the LG Channels MPEG-TS copy reads the stream here instead: it polls the media playlist, downloads each new segment once, and writes the
  * segments in order to FFmpeg's stdin, where FFmpeg only remuxes. It starts a few segments behind the live edge, as players do, and stops when the destination
  * closes, the caller aborts, or the playlist stays unreadable.

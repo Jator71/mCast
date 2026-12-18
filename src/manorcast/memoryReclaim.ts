@@ -1,4 +1,4 @@
-/* mCast addition (not part of PrismCast).
+/* mTuner addition (not part of PrismCast).
  *
  * memoryReclaim.ts: Hands the memory of ended streams back to the system.
  *

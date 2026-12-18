@@ -110,7 +110,7 @@ describe("escapeXml", () => {
 
   test("returns input unchanged when it contains no metacharacters", () => {
 
-    assert.equal(escapeXml("mCast service"), "mCast service");
+    assert.equal(escapeXml("mTuner service"), "mTuner service");
   });
 
   test("preserves Unicode characters that are not in the metacharacter set", () => {

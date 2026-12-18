@@ -1,6 +1,6 @@
-/* Copyright(C) 2026, mCast contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
+/* Copyright(C) 2026, mTuner contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
- * browserIdentity.ts: Lets mCast's Chrome present itself as Chrome on Windows, for every site or only for the sites that need it.
+ * browserIdentity.ts: Lets mTuner's Chrome present itself as Chrome on Windows, for every site or only for the sites that need it.
  */
 
 import type { Browser, CDPSession } from "puppeteer-core";
@@ -9,12 +9,12 @@ import { CONFIG } from "../config/settings/configuration.ts";
 import type { BrowserIdentityMode } from "./identityModes.ts";
 import type { Nullable } from "../types/index.ts";
 
-/* Why this exists. mCast runs Google Chrome on Linux, and Chrome tells every site so in four places: the User-Agent string, the Sec-CH-UA-Platform client hint
+/* Why this exists. mTuner runs Google Chrome on Linux, and Chrome tells every site so in four places: the User-Agent string, the Sec-CH-UA-Platform client hint
  * headers, navigator.userAgentData, and navigator.platform. Some players support only Windows and macOS and quietly stall on Linux; Verizon's Fios TV web
  * login is the one that prompted this, hanging on Linux (noVNC included) while the same login works on Windows. Changing the User-Agent alone is not enough,
  * because a site that reads the client hints or navigator.platform still sees Linux, and a mixed identity is more suspicious than an honest one.
  *
- * So mCast can present a consistent Windows identity, built from the Chrome that is actually running: the same version and the same brand list, with only the
+ * So mTuner can present a consistent Windows identity, built from the Chrome that is actually running: the same version and the same brand list, with only the
  * platform changed. The identity goes on through the DevTools protocol (Emulation.setUserAgentOverride), which covers the request headers, the client hints,
  * navigator.userAgent, navigator.userAgentData and navigator.platform, in each page, its out-of-process frames and the popups a site opens.
  *
@@ -29,7 +29,7 @@ import type { Nullable } from "../types/index.ts";
  * as a stricter Widevine level, and channels that play today must keep playing.
  *
  * What this does not cover: a service worker or a shared worker still reports Linux, and a dedicated worker's navigator.platform does too (its User-Agent and
- * userAgentData follow the page). Neither matters to any site mCast knows of.
+ * userAgentData follow the page). Neither matters to any site mTuner knows of.
  */
 
 /**
@@ -285,7 +285,7 @@ interface UserAgentData {
   getHighEntropyValues: (hints: string[]) => Promise<{ fullVersionList?: BrandVersion[] }>;
 }
 
-// The brand lists last read from a running Chrome, kept with the version they came from. Every Chrome mCast starts, the main one and each tuner's, runs the
+// The brand lists last read from a running Chrome, kept with the version they came from. Every Chrome mTuner starts, the main one and each tuner's, runs the
 // same installed binary, so a tuner's Chrome reuses what the main Chrome reported instead of opening a page to ask.
 let cachedBrands: Nullable<{ brands: ChromeBrands; version: string }> = null;
 

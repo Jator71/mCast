@@ -1,4 +1,4 @@
-/* mCast addition (not part of PrismCast).
+/* mTuner addition (not part of PrismCast).
  *
  * memoryReclaim.test.ts: Unit tests for when the reclaimer collects, and for the gc function it exposes at run time.
  */

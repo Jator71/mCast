@@ -329,7 +329,7 @@ describe("generateChannelRowHtml - the Sources cell's icon run", () => {
   // cnn's Sources cell as its row renders it.
   const cnnCell = (): string => /<button type="button" class="sources-cell"[\s\S]*?<\/button>/.exec(generateChannelRowHtml("cnn"))?.[0] ?? "";
 
-  // mCast: a source after the first as the cell draws it: the joiner, then the source's capsule.
+  // mTuner: a source after the first as the cell draws it: the joiner, then the source's capsule.
   const iconOf = (sourceKey: string): string => "<span class=\"sources-cell-more\" aria-hidden=\"true\">&rsaquo;</span>" +
     String(renderSourcePill(getSourceLabel(sourceKey) ?? ""));
 
@@ -1271,7 +1271,7 @@ describe("generateChannelEditor - the tabs and the source rows", () => {
     assert.match(sling, />Needs login<\/span>/);
     assert.ok(sling.includes("Log in from this channel&#39;s login icon."));
     assert.match(cox, />Not yet verified<\/span>/);
-    assert.ok(cox.includes("mCast cannot tell whether this website needs a login until a tune succeeds."));
+    assert.ok(cox.includes("mTuner cannot tell whether this website needs a login until a tune succeeds."));
     assert.match(custom, />Your URL<\/span>/);
     assert.ok(custom.includes("A URL you entered. It goes first by default and moves like any source."));
     assert.ok(original.includes("This is the channel&#39;s predefined source, so its values cannot change here."));
@@ -1322,7 +1322,7 @@ describe("generateChannelEditor - the tabs and the source rows", () => {
     }
   });
 
-  test("a row on a service at its stream limit reads At stream limit, its detail naming a held-none mark's window or the streams mCast holds there", async () => {
+  test("a row on a service at its stream limit reads At stream limit, its detail naming a held-none mark's window or the streams mTuner holds there", async () => {
 
     await using ctx = await createIntegrationContext();
 
@@ -1342,10 +1342,10 @@ describe("generateChannelEditor - the tabs and the source rows", () => {
 
       assert.match(marked, /data-demoted/);
       assert.match(marked, />At stream limit<\/span>/, "a service at its limit has a chip of its own");
-      assert.ok(marked.includes("Tried last for " + String(HELD_NONE_MS / 60000) + " minutes after it showed its stream limit while mCast held no stream on it."),
+      assert.ok(marked.includes("Tried last for " + String(HELD_NONE_MS / 60000) + " minutes after it showed its stream limit while mTuner held no stream on it."),
         "and a held-none mark's detail names its window");
       assert.match(full, />At stream limit<\/span>/);
-      assert.ok(full.includes("Tried last while mCast holds as many streams on it as it allows at once."), "and a learned limit's detail names the streams held");
+      assert.ok(full.includes("Tried last while mTuner holds as many streams on it as it allows at once."), "and a learned limit's detail names the streams held");
       assert.ok(editor.includes("source-next-tune-walk\">ABC.com → Hulu → YouTube TV<"), "Next Tune Tries names the services at their limit last, in their order");
     } finally {
 
@@ -1668,7 +1668,7 @@ describe("generateChannelEditor - automatic ranking in the Sources tab", () => {
 
       assert.match(switchedOn, /<option value="" selected>Follow the Services tab \(on\)<\/option>/);
       assert.match(switchedOn, /data-global-ranking="true"/);
-      assert.ok(switchedOn.includes("mCast ranks this channel&#39;s sources automatically and uses your service order where they tie."));
+      assert.ok(switchedOn.includes("mTuner ranks this channel&#39;s sources automatically and uses your service order where they tie."));
 
       await mutateChannels((data) => {
 
@@ -1678,7 +1678,7 @@ describe("generateChannelEditor - automatic ranking in the Sources tab", () => {
       const own = generateChannelEditor("abc", getProfiles());
 
       assert.match(own, /<option value="true" selected>On for this channel<\/option>/);
-      assert.ok(own.includes("mCast ranks this channel&#39;s sources automatically and uses this channel&#39;s own order where they tie."));
+      assert.ok(own.includes("mTuner ranks this channel&#39;s sources automatically and uses this channel&#39;s own order where they tie."));
       assert.deepEqual(tiersOf(own), [ [ "abc-yttv", "1" ], [ "abc", "0" ], [ "abc-hulu", "1" ] ], "a switched-off row carries its tier too");
 
       await mutateChannels((data) => {
@@ -2083,7 +2083,7 @@ describe("the landing page's other wide tables - each in the shared scroll box",
 
     await initializePersistence(ctx);
 
-    const html = generateHelpContent({ baseUrl: "http://localhost:5589" });
+    const html = generateHelpContent({ baseUrl: "http://localhost:3222" });
     const tables = Array.from(html.matchAll(/<table\b/g), (match) => match.index);
 
     assert.ok(tables.length > 0, "precondition: Help renders a table");

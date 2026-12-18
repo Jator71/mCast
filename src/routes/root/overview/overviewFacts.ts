@@ -146,7 +146,7 @@ async function keepGetStartedDone(): Promise<void> {
     await markGetStartedCompleted();
   } catch(error) {
 
-    LOG.warn("mCast could not record that Get started is done (%s), so it tries again at the next change.", formatError(error));
+    LOG.warn("mTuner could not record that Get started is done (%s), so it tries again at the next change.", formatError(error));
   } finally {
 
     keepingGetStartedDone = false;

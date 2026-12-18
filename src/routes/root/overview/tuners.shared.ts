@@ -1,6 +1,6 @@
 /* Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
- * tuners.shared.ts: mCast's dedicated-screen tuner marks on the Dashboard: the capsule a captured stream's row shows for where its page plays, a tuner of its own
+ * tuners.shared.ts: mTuner's dedicated-screen tuner marks on the Dashboard: the capsule a captured stream's row shows for where its page plays, a tuner of its own
  * or the shared window, and the count beside Current streams' playing count of the tuners in use. The server's render and the page's status display share them.
  */
 
@@ -15,7 +15,7 @@ export const TUNERS_PLACE = "dashboard-tuners";
 
 /**
  * The attribute the tuner count's place carries the pool's size in, as the server rendered the page. The system status carries the live size once it arrives,
- * since the Dedicated Tuners setting changes the pool while mCast runs.
+ * since the Dedicated Tuners setting changes the pool while mTuner runs.
  */
 export const TUNERS_TOTAL_ATTRIBUTE = "data-tuners-total";
 

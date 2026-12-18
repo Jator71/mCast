@@ -400,7 +400,7 @@ function iconOf(row: HTMLElement): { readonly icon: HTMLElement; readonly key: s
   const { attributes, className } = SERVICE_DISPLAY;
   const icon = row.querySelector<HTMLElement>("." + className);
 
-  // mCast: a row drawn as a source capsule holds no icon to carry over, so it reads as none.
+  // mTuner: a row drawn as a source capsule holds no icon to carry over, so it reads as none.
   if(!icon) {
 
     return [];
@@ -1075,7 +1075,7 @@ export function showServiceOrderWarning(answer: SuccessEnvelope): void {
     return;
   }
 
-  showToast(warning.serviceLabel + " is not on your list, so mCast does not use it for this channel until you add it.", { action: { label: "Add " +
+  showToast(warning.serviceLabel + " is not on your list, so mTuner does not use it for this channel until you add it.", { action: { label: "Add " +
     warning.serviceLabel, onclick: (): void => {
 
     addServiceToOrder(warning.serviceTag);

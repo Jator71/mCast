@@ -48,7 +48,7 @@ describe("ParsedArgs", () => {
       dataDir: "/var/lib/prismcast",
       debugLogging: true,
       logFile: "/var/log/prismcast.log",
-      port: 5589
+      port: 3222
     };
 
     assert.equal(full.chromeDataDir, "/var/lib/prismcast/chromedata");
@@ -56,7 +56,7 @@ describe("ParsedArgs", () => {
     assert.equal(full.dataDir, "/var/lib/prismcast");
     assert.equal(full.debugLogging, true);
     assert.equal(full.logFile, "/var/log/prismcast.log");
-    assert.equal(full.port, 5589);
+    assert.equal(full.port, 3222);
   });
 
   test("port is typed as number (locks against accidental string typing)", () => {

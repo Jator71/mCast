@@ -517,7 +517,7 @@ function tellStopObserver(): void {
  */
 function warnStop({ name }: SignIn, evidence: string): void {
 
-  LOG.warn("mCast couldn't finish logging in to %s automatically (%s). Log in to %s from the alert at the top of mCast's web page, or from any %s " +
+  LOG.warn("mTuner couldn't finish logging in to %s automatically (%s). Log in to %s from the alert at the top of mTuner's web page, or from any %s " +
     "channel's login icon in the channel table.", name, evidence, name, name);
 }
 
@@ -608,7 +608,7 @@ async function runAttempt(signIn: SignIn, deps: AutomaticLoginDeps): Promise<voi
    */
   if(deps.isGracefulShutdown()) {
 
-    drop("mCast is shutting down");
+    drop("mTuner is shutting down");
 
     return;
   }
@@ -629,7 +629,7 @@ async function runAttempt(signIn: SignIn, deps: AutomaticLoginDeps): Promise<voi
 
   if(!deps.isSignInInUse(signIn)) {
 
-    drop("mCast does not count it as in use");
+    drop("mTuner does not count it as in use");
 
     return;
   }
@@ -837,7 +837,7 @@ function settleAttempt(signIn: SignIn, outcome: AttemptOutcome, slowTries: numbe
       // The slow end that reaches the count starts the too-slow line, so it warns once, in words that agree with the line, and tells the stop observer.
       if(written && (count === SLOW_TRIES_IN_A_ROW)) {
 
-        LOG.warn("mCast couldn't finish logging in to %s automatically (%s). mCast keeps trying and will try again later.", signIn.name, outcome.evidence);
+        LOG.warn("mTuner couldn't finish logging in to %s automatically (%s). mTuner keeps trying and will try again later.", signIn.name, outcome.evidence);
         tellStopObserver();
       }
 
@@ -1494,7 +1494,7 @@ async function awaitDeclaredAnswer(walk: AttemptWalk): Promise<AttemptOutcome> {
     // beside a connected one.
     if(page.browser().connected) {
 
-      LOG.warn("mCast never saw %s's page finish setting itself up after its automatic login, so %s may have changed how its page does that, and the " +
+      LOG.warn("mTuner never saw %s's page finish setting itself up after its automatic login, so %s may have changed how its page does that, and the " +
         "login may not last.", signIn.name, signIn.name);
     }
 
@@ -1576,7 +1576,7 @@ async function awaitFill(walk: AttemptWalk, found: PageRead): Promise<FormStep> 
     return endAttempt(walk, "needsPerson", "a login field stayed empty after Chrome filled its saved login");
   }
 
-  LOG.debug("browser:automaticLogin", "mCast asked Chrome for the %s login it saved for %s, and Chrome filled it in.", walk.signIn.name,
+  LOG.debug("browser:automaticLogin", "mTuner asked Chrome for the %s login it saved for %s, and Chrome filled it in.", walk.signIn.name,
     landedPageOf(page));
 
   return { kind: "ready", read };

@@ -402,7 +402,7 @@ describe("startVideoEncoding - the rate window", () => {
 
   test("under a hardware cap, a 45 fps delivery holds the encoder at the cap and scales its bitrate to the frames delivered", async () => {
 
-    // mCast: the encoder starts at the cap with the bitrate scaled for the requested 60 fps, and a page delivering 45 fps retunes the bitrate, not the rate.
+    // mTuner: the encoder starts at the cap with the bitrate scaled for the requested 60 fps, and a page delivering 45 fps retunes the bitrate, not the rate.
     const { bitrates, configures, rates } = await encodeDelivery(steadyDelivery(45, 0, 20000000), { bitrate: 20000000, cap: 30 });
 
     assert.deepEqual(rates, [[ 45, 45 ]], "the report names the rate the page delivers");

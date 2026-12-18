@@ -122,7 +122,7 @@ export interface StreamStatus {
   startTime: string;
   streamingMode: StreamingMode;
 
-  // mCast: the dedicated-screen tuner the stream's page was opened on, counted from 1, or null for a page in the shared window and for a native stream.
+  // mTuner: the dedicated-screen tuner the stream's page was opened on, counted from 1, or null for a page in the shared window and for a native stream.
   tuner?: Nullable<number>;
   url: string;
 }
@@ -149,7 +149,7 @@ export interface SystemStatus {
     active: number;
     limit: number;
 
-    // mCast: how many dedicated-screen tuners the pool runs now. It changes live with the Dedicated Tuners setting, so the Dashboard reads it from here rather
+    // mTuner: how many dedicated-screen tuners the pool runs now. It changes live with the Dedicated Tuners setting, so the Dashboard reads it from here rather
     // than from the page it loaded.
     tuners?: number;
   };

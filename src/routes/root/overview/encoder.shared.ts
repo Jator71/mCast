@@ -1,6 +1,6 @@
 /* Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
- * encoder.shared.ts: mCast's encoder mark on the Dashboard: the capsule a captured stream's row shows for where its video is encoded, the GPU in hardware or the
+ * encoder.shared.ts: mTuner's encoder mark on the Dashboard: the capsule a captured stream's row shows for where its video is encoded, the GPU in hardware or the
  * CPU in software. The server's render and the page's status display share it.
  */
 

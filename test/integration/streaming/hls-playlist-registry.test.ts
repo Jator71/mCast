@@ -247,7 +247,7 @@ describe("HLS playlist served from registry-backed state", () => {
 
     // The entry as a pending registration leaves it once the deferred preroll timer has fired: the preroll fields and the timer's seeded playlist are set, and no
     // real playlist has arrived, so the route regenerates the preroll playlist on the poll. The seeded text stands in for the timer's and is never served.
-    const baseUrl = "http://preroll.test:5589";
+    const baseUrl = "http://preroll.test:3222";
     const entry = makeRegistryEntry({ channelName: "abc" });
 
     entry.hls.playlist = "#EXTM3U\n";

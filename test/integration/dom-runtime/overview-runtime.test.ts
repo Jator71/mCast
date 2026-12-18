@@ -66,7 +66,7 @@ describe("the Overview's live cards", () => {
 
     assert.match(rows, /1 saved setting takes effect after a restart/, "the restart-waiting setting has its row");
     assert.match(rows, /Port\./, "naming the setting by its label");
-    assert.match(rows, /mCast v1\.1\.0 is available/, "the update has its row");
+    assert.match(rows, /mTuner v1\.1\.0 is available/, "the update has its row");
     assert.equal(ctx.evaluate("document.querySelectorAll('#login-alert-lines .login-alert-row').length"), 1, "the login has its line");
   });
 
@@ -115,7 +115,7 @@ describe("the Overview's live cards", () => {
     ctx.evaluate(dispatch("overviewFacts", { ...FIRST_RUN, setupCompleted: true, tunes: { made: true, played: false } }));
 
     assert.match(progress(), /^3 of 4/, "the steps tick as the facts move");
-    assert.deepEqual(done(), [ "Choose your streaming services", "Log in to your services", "Add mCast to Channels DVR or Plex" ], "each ticked step is marked");
+    assert.deepEqual(done(), [ "Choose your streaming services", "Log in to your services", "Add mTuner to Channels DVR or Plex" ], "each ticked step is marked");
 
     ctx.evaluate(dispatch("overviewFacts", { ...FIRST_RUN, getStartedDone: true }));
 
@@ -223,7 +223,7 @@ describe("the Overview's live cards", () => {
     ctx.evaluate(dispatch("overviewFacts", { ...FIRST_RUN, upgradeRestartOwed: true }));
 
     assert.deepEqual(chips(), ["#overview-attention-upgrade"], "an upgrade's owed restart shows the chip, linking to its row");
-    assert.match(String(ctx.evaluate("document.getElementById('overview-attention-upgrade')?.textContent ?? ''")), /Stop mCast and start it/,
+    assert.match(String(ctx.evaluate("document.getElementById('overview-attention-upgrade')?.textContent ?? ''")), /Stop mTuner and start it/,
       "whose row says how to restart");
 
     ctx.evaluate(dispatch("overviewFacts", { ...WAITING, upgradeRestartOwed: true }));
@@ -235,7 +235,7 @@ describe("the Overview's live cards", () => {
     assert.deepEqual(chips(), [], "and the chip leaves once neither holds");
   });
 
-  test("Restart shows on the row of settings waiting on a restart only where mCast runs as a service", async () => {
+  test("Restart shows on the row of settings waiting on a restart only where mTuner runs as a service", async () => {
 
     await using ctx = await openLandingPage();
     const restarts = (): unknown => ctx.evaluate("document.querySelectorAll('#overview-attention-restart [data-click-action=\"restart-from-overview\"]').length");
@@ -243,7 +243,7 @@ describe("the Overview's live cards", () => {
     ctx.evaluate(dispatch("snapshot", { loginChecks: [], overviewFacts: WAITING, streams: [], system: SYSTEM }));
 
     assert.ok(ctx.document.getElementById("overview-attention-restart"), "precondition: the row shows");
-    assert.equal(restarts(), 0, "no Restart outside a service, where nothing would start mCast again");
+    assert.equal(restarts(), 0, "no Restart outside a service, where nothing would start mTuner again");
 
     ctx.evaluate(dispatch("overviewFacts", { ...WAITING, runsAsService: true }));
 
@@ -314,7 +314,7 @@ describe("the Overview's live cards", () => {
       await press();
 
       assert.deepEqual(readQuestion(ctx), { act: "Restart", open: true, sentence: "The active stream count is unavailable. Restarting will interrupt any streams " +
-        "that are running.", title: "Restart mCast?", wayOut: "Cancel" }, "the press asks first, naming no number");
+        "that are running.", title: "Restart mTuner?", wayOut: "Cancel" }, "the press asks first, naming no number");
 
       await answerQuestion(ctx, "wayOut");
 
@@ -374,7 +374,7 @@ describe("the Overview's live cards", () => {
     const figure = (name: string): string => ctx.document.querySelector("#overview-system .overview-" + name)?.textContent ?? "";
 
     assert.match(figure("memory"), /^\d+ MB$/, "the server renders the memory before the first event");
-    assert.match(figure("uptime"), /^(under a minute|\d+ (minute|hour|day)s?)$/, "and how long mCast has run");
+    assert.match(figure("uptime"), /^(under a minute|\d+ (minute|hour|day)s?)$/, "and how long mTuner has run");
 
     ctx.evaluate(dispatch("snapshot", { loginChecks: [], overviewFacts: FIRST_RUN, streams: [], system: SYSTEM }));
     ctx.evaluate("window.harnessControls = Array.from(document.querySelectorAll('#overview-system a, #overview-system button'))");

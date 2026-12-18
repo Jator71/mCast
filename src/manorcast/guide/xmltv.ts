@@ -1,14 +1,14 @@
 /* Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
- * xmltv.ts: Reading and writing XMLTV for mCast's guide data: decoding a download, listing its channels, lifting its programmes for the channels mCast maps and
- * matching mCast's channels to the channels a source lists.
+ * xmltv.ts: Reading and writing XMLTV for mTuner's guide data: decoding a download, listing its channels, lifting its programmes for the channels mTuner maps and
+ * matching mTuner's channels to the channels a source lists.
  */
 
 import type { Nullable } from "../../types/common.shared.ts";
 import { gunzipSync } from "node:zlib";
 
 /* XMLTV files run from a few hundred kilobytes to well over a hundred megabytes, so they are read with a scan of their elements rather than a full XML tree:
- * every element mCast reads (channel, display-name, icon and programme) is flat, and a programme is copied through whole with only its channel attribute
+ * every element mTuner reads (channel, display-name, icon and programme) is flat, and a programme is copied through whole with only its channel attribute
  * rewritten, so nothing inside it needs to be understood.
  */
 
@@ -37,7 +37,7 @@ export interface XmltvSummary {
 }
 
 /**
- * An mCast channel as matching reads it.
+ * An mTuner channel as matching reads it.
  */
 export interface MatchCandidate {
 
@@ -188,10 +188,10 @@ export function parseXmltvTime(value: string): Nullable<number> {
 }
 
 /**
- * Lifts the programmes of the guide channels mCast maps out of an XMLTV text, each with its channel attribute rewritten to the mCast channel it guides. A
- * guide channel two mCast channels map is copied once for each. Programmes that ended before the cutoff are left out.
+ * Lifts the programmes of the guide channels mTuner maps out of an XMLTV text, each with its channel attribute rewritten to the mTuner channel it guides. A
+ * guide channel two mTuner channels map is copied once for each. Programmes that ended before the cutoff are left out.
  * @param xml - The XMLTV text.
- * @param targets - Each guide channel id and the mCast channel keys it guides.
+ * @param targets - Each guide channel id and the mTuner channel keys it guides.
  * @param cutoff - The epoch milliseconds before which an ended programme is dropped, or null to keep every programme.
  * @returns The programme elements, in the file's order.
  */
@@ -256,9 +256,9 @@ export function normalizeChannelName(name: string): string {
 }
 
 /**
- * Finds the guide channel that matches an mCast channel, reading in order: a guide id equal to the channel's key, its Gracenote station id or a guide id that
+ * Finds the guide channel that matches an mTuner channel, reading in order: a guide id equal to the channel's key, its Gracenote station id or a guide id that
  * holds the station id as a token, then a display name equal to the channel's guide title or name after normalizing.
- * @param candidate - The mCast channel.
+ * @param candidate - The mTuner channel.
  * @param index - The lookup built by indexGuideChannels for one source.
  * @returns The guide channel's id, or null when none matches.
  */

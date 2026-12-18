@@ -125,7 +125,7 @@ describe("saveConfiguration - each class reaches the running configuration as it
 
     assert.equal(store.file.server?.port, 6000, "the value is on disk");
     assert.equal(indexModule.getLoadedConfiguration().server.port, 6000, "the loaded snapshot holds the saved value");
-    assert.equal(indexModule.CONFIG.server.port, 5589, "the running configuration keeps the port the listener is bound to");
+    assert.equal(indexModule.CONFIG.server.port, 3222, "the running configuration keeps the port the listener is bound to");
     assert.deepEqual(paths(result.deferred), ["server.port"], "the save holds the change for a restart");
     assert.deepEqual(paths(result.applied), []);
     assert.deepEqual(paths(indexModule.getConfigurationGap().held), ["server.port"], "the gap reports the change pending a restart");
@@ -230,11 +230,11 @@ describe("saveConfiguration - a refused live change is never committed and is re
     // The commit sets each realized leaf on its own, so a refused change stays out of CONFIG beside a realized change in the same category.
     registerRefusingHandler("hdhr.port", () => true);
 
-    const result = await save((current) => { current.hdhr = { ...current.hdhr, friendlyName: "mCast Den", port: 5005 }; });
+    const result = await save((current) => { current.hdhr = { ...current.hdhr, friendlyName: "mTuner Den", port: 5005 }; });
 
     assert.deepEqual(result.rejected.map((refusal) => refusal.change.path), ["hdhr.port"], "the save reports the port rejected");
     assert.equal(indexModule.CONFIG.hdhr.port, 5004, "the running configuration keeps the port the boot read");
-    assert.equal(indexModule.CONFIG.hdhr.friendlyName, "mCast Den", "the friendly name, which no handler refused, is committed");
+    assert.equal(indexModule.CONFIG.hdhr.friendlyName, "mTuner Den", "the friendly name, which no handler refused, is committed");
   });
 });
 
@@ -258,7 +258,7 @@ describe("saveConfiguration - deferred answers for the save that introduced a re
 
     assert.deepEqual(paths(indexModule.getConfigurationGap().held), ["server.port"], "precondition: the change is pending");
 
-    const result = await save((current) => { current.server = { port: 5589 }; });
+    const result = await save((current) => { current.server = { port: 3222 }; });
 
     assert.deepEqual(paths(result.deferred), [], "cancelling the change schedules no restart");
     assert.deepEqual(paths(indexModule.getConfigurationGap().held), [], "nothing is pending any more");
@@ -302,7 +302,7 @@ describe("saveConfiguration - a refused save writes nothing and moves nothing", 
     assert.deepEqual(store.file, fileBefore);
     assert.equal(indexModule.getLoadedConfiguration(), loaded, "the loaded snapshot is the same object");
     assert.equal(indexModule.CONFIG, running, "CONFIG is the same object");
-    assert.equal(indexModule.CONFIG.server.port, 5589);
+    assert.equal(indexModule.CONFIG.server.port, 3222);
   });
 
   test("a hard error is refused, and a debug-filter change bundled with it never reaches the runtime filter", async () => {
@@ -314,7 +314,7 @@ describe("saveConfiguration - a refused save writes nothing and moves nothing", 
     }), { message: "PORT must be at least 1.", name: "ConfigurationRejectedError" });
 
     assert.equal(getCurrentPattern(), "", "the runtime debug filter is untouched");
-    assert.equal(indexModule.CONFIG.server.port, 5589);
+    assert.equal(indexModule.CONFIG.server.port, 3222);
     assert.equal(store.file.logging, undefined, "nothing was written");
   });
 
@@ -328,7 +328,7 @@ describe("saveConfiguration - a refused save writes nothing and moves nothing", 
     }), { message: "hdhr.friendlyName holds an object, which this setting does not accept.", name: "ConfigurationRejectedError" });
 
     assert.equal(store.writes, writesBefore, "nothing was written");
-    assert.equal(indexModule.CONFIG.hdhr.friendlyName, "mCast");
+    assert.equal(indexModule.CONFIG.hdhr.friendlyName, "mTuner");
   });
 
   test("a list at a setting that takes a single value is refused by name, with nothing written and CONFIG unchanged", async () => {
@@ -341,7 +341,7 @@ describe("saveConfiguration - a refused save writes nothing and moves nothing", 
     }), { message: "hdhr.friendlyName holds a list, which this setting does not accept.", name: "ConfigurationRejectedError" });
 
     assert.equal(store.writes, writesBefore, "nothing was written");
-    assert.equal(indexModule.CONFIG.hdhr.friendlyName, "mCast");
+    assert.equal(indexModule.CONFIG.hdhr.friendlyName, "mTuner");
   });
 
   test("a monitor interval below its floor is refused by name, with nothing written and CONFIG unchanged", async () => {
@@ -392,7 +392,7 @@ describe("saveConfiguration - a refused save writes nothing and moves nothing", 
 
     const readsBefore = store.reads;
 
-    await assert.rejects(save((current) => { current.hdhr = { port: 5589 }; }), /conflicts with the main server port/);
+    await assert.rejects(save((current) => { current.hdhr = { port: 3222 }; }), /conflicts with the main server port/);
     assert.equal(store.file.hdhr?.port, undefined, "the refused save wrote nothing");
 
     const result = await save((current) => { current.playback = { stallThreshold: 0.2 }; });
@@ -508,7 +508,7 @@ describe("the boot warning and the outcome line", () => {
 
       assert.equal(messages.filter((message) => message === READ_WARNING).length, 1, "the read failure is named once");
       assert.equal(messages.filter((message) => message === PARSE_WARNING).length, 0, "no parse failure is reported");
-      assert.equal(indexModule.CONFIG.server.port, 5589, "the configuration starts from the defaults");
+      assert.equal(indexModule.CONFIG.server.port, 3222, "the configuration starts from the defaults");
     });
 
   test("a store that reports a parse failure logs the parse-failure warning once and no read-failure warning, and the boot starts from the defaults",
@@ -526,7 +526,7 @@ describe("the boot warning and the outcome line", () => {
       assert.deepEqual(warn.mock.calls.filter((call) => call.arguments[0] === PARSE_WARNING).map((call) => [...call.arguments]),
         [[ PARSE_WARNING, "Unexpected token." ]], "the parse failure is named once, carrying the parser's detail");
       assert.equal(messages.filter((message) => message === READ_WARNING).length, 0, "no read failure is reported");
-      assert.equal(indexModule.CONFIG.server.port, 5589, "the configuration starts from the defaults");
+      assert.equal(indexModule.CONFIG.server.port, 3222, "the configuration starts from the defaults");
     });
 
   test("a save that changes a setting logs the outcome line once with its bucket counts, and a save with every bucket empty logs none", async (t) => {
@@ -816,7 +816,7 @@ describe("saveConfiguration - the DeviceID correction", () => {
  */
 describe("writeProcessFields - the process write", () => {
 
-  const REFUSED_WRITE = "mCast could not save %s to the settings file (%s), so the new value applies only until mCast restarts.";
+  const REFUSED_WRITE = "mTuner could not save %s to the settings file (%s), so the new value applies only until mTuner restarts.";
   const HANDLER_REFUSED = "A settings handler refused %s (%s), but the new value applies anyway.";
   const UNRECOGNIZED_WARNING = "The configured capture codecs include identifiers the server does not recognize (%s), so they are ignored and %s is in use.";
 
@@ -851,8 +851,8 @@ describe("writeProcessFields - the process write", () => {
     assert.equal(store.file.channels?.channelSortField, "channelNumber", "the held file carries the written leaf beside it");
     assert.equal(indexModule.CONFIG.channels.channelSortField, "channelNumber", "CONFIG holds the written leaf");
     assert.equal(indexModule.getLoadedConfiguration().channels.channelSortField, "channelNumber", "the loaded snapshot holds the written leaf");
-    assert.equal(indexModule.CONFIG.server.port, 5589, "CONFIG keeps the port the boot read");
-    assert.equal(indexModule.getLoadedConfiguration().server.port, 5589, "the loaded snapshot keeps the port the boot read");
+    assert.equal(indexModule.CONFIG.server.port, 3222, "CONFIG keeps the port the boot read");
+    assert.equal(indexModule.getLoadedConfiguration().server.port, 3222, "the loaded snapshot keeps the port the boot read");
     assert.deepEqual(paths(indexModule.getConfigurationGap().held), [], "the process write reports nothing pending a restart");
 
     const result = await save((current) => { current.playback = { stallThreshold: 0.2 }; });

@@ -40,7 +40,7 @@ const VIDEO_CLOCK_KINDS = { arrival: SAMPLE_FRAME.kinds.videoClockArrival, bridg
 // Microseconds in a millisecond, the unit the recording worker's clock reads in.
 const MICROSECONDS_PER_MILLISECOND = 1000;
 
-// mCast: the most uncompressed frames held before the video clock is placed, about half a second at 60 fps.
+// mTuner: the most uncompressed frames held before the video clock is placed, about half a second at 60 fps.
 const MAX_HELD_RAW_FRAMES = 30;
 
 /**
@@ -92,15 +92,15 @@ export interface SampleFrameWriter {
   // carried in its duration field.
   sendVideoRate(configuredFps: number, deliveredFps: number): void;
 
-  // mCast: sends one uncompressed video frame for the host's encoder, held like an encoded chunk until the recording's video clock is placed.
+  // mTuner: sends one uncompressed video frame for the host's encoder, held like an encoded chunk until the recording's video clock is placed.
   sendVideoRaw(raw: RawVideoFrame): void;
 
-  // mCast: the bytes the recording socket still holds unsent, which the uncompressed video path sheds frames against.
+  // mTuner: the bytes the recording socket still holds unsent, which the uncompressed video path sheds frames against.
   unsentBytes(): number;
 }
 
 /**
- * mCast: one uncompressed video frame as the host's encoder reads it: its pixel format's code, its size, its pixels packed plane after plane, and its capture
+ * mTuner: one uncompressed video frame as the host's encoder reads it: its pixel format's code, its size, its pixels packed plane after plane, and its capture
  * timestamp in microseconds.
  */
 export interface RawVideoFrame {
@@ -139,11 +139,11 @@ export function createSampleFrameWriter({ audioBitsPerSecond, socket }: { audioB
 
   let videoOffsetUs: number | null = null;
 
-  // mCast: the uncompressed frames that arrived before the video clock was placed, at most MAX_HELD_RAW_FRAMES of the newest. A 1080p frame is several
+  // mTuner: the uncompressed frames that arrived before the video clock was placed, at most MAX_HELD_RAW_FRAMES of the newest. A 1080p frame is several
   // megabytes, and the socket's backlog never sees these, so an uncapped hold could grow for as long as the clock stays undecided.
   const heldRaw: RawVideoFrame[] = [];
 
-  // mCast: an uncompressed frame goes out with its format's code in the key byte and its size packed into the duration, width high and height low.
+  // mTuner: an uncompressed frame goes out with its format's code in the key byte and its size packed into the duration, width high and height low.
   const writeRaw = (raw: RawVideoFrame, offsetUs: number): void => {
 
     send({ durationUs: (raw.width * 0x10000) + raw.height, key: raw.format, kind: SAMPLE_FRAME.kinds.videoRaw, payload: raw.data,

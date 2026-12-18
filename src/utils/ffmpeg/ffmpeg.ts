@@ -200,7 +200,7 @@ export const resolveFFmpegPath = memoizeAsync<string | undefined>(async () => pr
 export const resolvePrerollFFmpegPath = memoizeAsync<string | undefined>(async () => probePrerollFFmpegPath());
 
 /**
- * mCast: resolves an FFmpeg for reading a stream over the network (an HLS address over HTTPS): the system's FFmpeg first, because a distribution build (the
+ * mTuner: resolves an FFmpeg for reading a stream over the network (an HLS address over HTTPS): the system's FFmpeg first, because a distribution build (the
  * Docker image's Debian FFmpeg) carries the TLS and HLS support a network read needs, then whatever resolveFFmpegPath finds. Memoized like its siblings.
  */
 export const resolveNetworkFFmpegPath = memoizeAsync<string | undefined>(async () => {
@@ -471,7 +471,7 @@ export function spawnAacEncoder({ ffmpegBin, onError, ...args }: AacEncoderArgsO
 }
 
 /**
- * mCast: spawns an FFmpeg process with a caller's own argv through the shared spawn lifecycle, for the host's GPU video encoder, whose argv mCast builds.
+ * mTuner: spawns an FFmpeg process with a caller's own argv through the shared spawn lifecycle, for the host's GPU video encoder, whose argv mTuner builds.
  * @param options - The argv, the binary, the log label and the callback.
  * @param options.args - The argv, excluding the binary.
  * @param options.ffmpegBin - The FFmpeg binary.

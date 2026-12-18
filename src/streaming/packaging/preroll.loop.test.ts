@@ -92,7 +92,7 @@ afterEach(() => {
 
 // The predefined channel every stream row tunes, and the host its requests name.
 const CHANNEL_KEY = "abc";
-const HOST = "example.test:5589";
+const HOST = "example.test:3222";
 
 // The fragment durations the readied variant answers with, one segment each and the last shorter than the rest, so a later pass reads its durations from the right
 // index. PASS_SEC is their sum, one pass's length.

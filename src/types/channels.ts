@@ -41,7 +41,7 @@ export interface ChannelIdentity {
   // stored in user config when explicitly enabled (sparse storage).
   forceCapture?: boolean;
 
-  // mCast: whether this channel tries a dedicated-screen tuner first, falling back to the shared window when none is free. When absent, the channel captures
+  // mTuner: whether this channel tries a dedicated-screen tuner first, falling back to the shared window when none is free. When absent, the channel captures
   // in the shared window unless the Dedicated-Screen Channels setting names it. Only stored when explicitly enabled (sparse storage).
   dedicatedTuner?: boolean;
 

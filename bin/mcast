@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
- * mcast: CLI entry point for mCast, a fork of PrismCast.
+ * mcast: legacy CLI name for mTuner (the old mCast name), kept so existing scripts and services keep working.
  */
 import "../dist/index.js";

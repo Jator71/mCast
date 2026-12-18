@@ -39,7 +39,7 @@ const HOSTILE_VERSION = "1.2.3<img src=x onerror=1>";
  * @param options.loginAlert - The login alert's view.
  * @returns The Overview's markup.
  */
-function renderOverview({ baseUrl = "http://localhost:5589", facts = FACTS, loginAlert = NO_LOGIN_ALERT }: { baseUrl?: string; facts?: OverviewFacts;
+function renderOverview({ baseUrl = "http://localhost:3222", facts = FACTS, loginAlert = NO_LOGIN_ALERT }: { baseUrl?: string; facts?: OverviewFacts;
   loginAlert?: LoginAlertView; } = {}): string {
 
   return generateOverviewContent({ baseUrl, facts, loginAlert, streams: [], system: SYSTEM, tuneHistory: [] });
@@ -71,7 +71,7 @@ describe("generateOverviewContent", () => {
 
   test("gives Channels DVR the playlist under the address the page was reached at, in the place its Copy reads", () => {
 
-    const baseUrl = "https://prismcast.example.test:5589";
+    const baseUrl = "https://prismcast.example.test:3222";
 
     assert.ok(renderOverview({ baseUrl }).includes("id=\"overview-playlist-url\">" + baseUrl + "/playlist</code>"), "the playlist address names the page's address");
   });
@@ -80,7 +80,7 @@ describe("generateOverviewContent", () => {
 
     // Plex adds PrismCast at the address it is reached at, so the card renders the port the facts carry from the running configuration. The row moves the port off
     // its default, so a card that printed a fixed port would name the wrong one.
-    assert.ok(renderOverview({ baseUrl: "http://192.168.1.100:5589", facts: { ...FACTS, hdhrPort: 5104 } }).includes("id=\"overview-plex-address\">" +
+    assert.ok(renderOverview({ baseUrl: "http://192.168.1.100:3222", facts: { ...FACTS, hdhrPort: 5104 } }).includes("id=\"overview-plex-address\">" +
       "192.168.1.100:5104</code>"), "the Plex address names the page's host and the configured HDHomeRun port");
   });
 });
@@ -108,7 +108,7 @@ describe("the System card and Needs attention's update row", () => {
     assert.match(current, /Up to date/, "no update reads as up to date");
     assert.equal(renderAttentionRows({ facts: FACTS, figuresInMarkup: true, logins: 0, system: SYSTEM, uptime: 600 }), "", "and raises no update row");
     assert.match(renderSystemFacts(update), /1\.1\.0 available/, "an available update names its version");
-    assert.match(renderAttentionRows(update), /mCast v1\.1\.0 is available/, "and raises its row");
+    assert.match(renderAttentionRows(update), /mTuner v1\.1\.0 is available/, "and raises its row");
   });
 });
 

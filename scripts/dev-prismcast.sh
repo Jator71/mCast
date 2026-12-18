@@ -5,7 +5,7 @@
 #
 # The script refuses to invoke node unless every isolation check below passes:
 #   - PRISMCAST_DATA_DIR is set, absolute, not equal to or nested under the prod default ($HOME/.prismcast), and contains a dev/test/tmp marker.
-#   - PRISMCAST_DEV_PORT is not the prod default (5589).
+#   - PRISMCAST_DEV_PORT is not the prod default (3222).
 #   - The caller's extra arguments do not include --port or --data-dir (those would bypass the env-controlled values above).
 #   - HDHR emulation is forced off (HDHR_ENABLED=false). Caller may opt in with ALLOW_HDHR=1,
 #     but only when HDHR_PORT is also set to a non-prod value (default prod is 5004).
@@ -18,7 +18,7 @@
 set -euo pipefail
 
 PROD_DATA_DIR="$HOME/.prismcast"
-PROD_PORT=5589
+PROD_PORT=3222
 PROD_HDHR_PORT=5004
 
 DEV_DATA_DIR="${PRISMCAST_DATA_DIR:-$HOME/.prismcast-dev}"

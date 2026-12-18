@@ -127,7 +127,7 @@ export const DEFAULTS: Config = {
     deviceId: "",
     discoveryEnabled: true,
     enabled: true,
-    friendlyName: "mCast",
+    friendlyName: "mTuner",
     port: 5004
   },
 
@@ -183,7 +183,7 @@ export const DEFAULTS: Config = {
   server: {
 
     host: "0.0.0.0",
-    port: 5589
+    port: 3222
   },
 
   streaming: {

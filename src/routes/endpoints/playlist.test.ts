@@ -63,9 +63,9 @@ describe("resolveBaseUrl", () => {
 
   test("uses the Host header when no X-Forwarded-Host is set", () => {
 
-    const { req } = makeReqRes({ headers: { host: "example.test:5589" }, protocol: "http" });
+    const { req } = makeReqRes({ headers: { host: "example.test:3222" }, protocol: "http" });
 
-    assert.equal(resolveBaseUrl(req), "http://example.test:5589");
+    assert.equal(resolveBaseUrl(req), "http://example.test:3222");
   });
 
   test("prefers X-Forwarded-Host over the Host header (proxy compatibility)", () => {
@@ -167,7 +167,7 @@ describe("generatePlaylistContent", () => {
 
   test("emits stream URLs under /hls/<key>/stream.m3u8", () => {
 
-    const playlist = generatePlaylistContent("http://example.test:5589");
+    const playlist = generatePlaylistContent("http://example.test:3222");
 
     // Sample any URL line and verify it matches the documented /hls/<key>/stream.m3u8 shape.
     const urlLines = playlist.split("\n").filter((line) => line.startsWith("http"));
@@ -176,20 +176,20 @@ describe("generatePlaylistContent", () => {
 
     for(const url of urlLines) {
 
-      assert.match(url, /^http:\/\/example\.test:5589\/hls\/.+\/stream\.m3u8$/);
+      assert.match(url, /^http:\/\/example\.test:3222\/hls\/.+\/stream\.m3u8$/);
     }
   });
 
   test("emits stream URLs under /stream/<key> for the MPEG-TS playlist, without fallback=off, which only the HLS route reads", () => {
 
-    const playlist = generatePlaylistContent("http://example.test:5589", { fallbackOff: true, kind: "mpegts" });
+    const playlist = generatePlaylistContent("http://example.test:3222", { fallbackOff: true, kind: "mpegts" });
     const urlLines = playlist.split("\n").filter((line) => line.startsWith("http"));
 
     assert.ok(urlLines.length > 0, "expected at least one URL line");
 
     for(const url of urlLines) {
 
-      assert.match(url, /^http:\/\/example\.test:5589\/stream\/[^/?]+$/);
+      assert.match(url, /^http:\/\/example\.test:3222\/stream\/[^/?]+$/);
     }
   });
 
@@ -259,7 +259,7 @@ describe("setupPlaylistEndpoint - GET /playlist (validation paths)", () => {
 
     const body = await res.json() as { error: string; validTags: string[] };
 
-    assert.equal(body.error, "Each service in the playlist URL must be one mCast offers.");
+    assert.equal(body.error, "Each service in the playlist URL must be one mTuner offers.");
     assert.ok(Array.isArray(body.validTags), "validTags should be an array of accepted values");
   });
 

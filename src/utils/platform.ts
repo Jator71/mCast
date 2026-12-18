@@ -133,8 +133,8 @@ export function isRunningAsService(): boolean {
 }
 
 /**
- * mCast: checks whether something starts mCast again when it exits: the service layer, or the Docker image's entrypoint, which sets MANORCAST_SUPERVISED and
- * relaunches mCast whenever it exits on its own rather than for a container stop. A restart from the page needs one or the other.
+ * mTuner: checks whether something starts mTuner again when it exits: the service layer, or the Docker image's entrypoint, which sets MANORCAST_SUPERVISED and
+ * relaunches mTuner whenever it exits on its own rather than for a container stop. A restart from the page needs one or the other.
  * @returns True when an exit is followed by a fresh start.
  */
 export function canRestartItself(): boolean {

@@ -71,7 +71,7 @@ describe("POST /config - each class reaches the running process as its rule stat
     assert.equal(status, 200);
     assert.deepEqual(changesOf(body).deferred, ["server.port"], "the save holds the change for a restart");
     assert.deepEqual(changesOf(body).applied, [], "nothing is applied live");
-    assert.equal(CONFIG.server.port, 5589, "the running configuration keeps the port the listener is bound to");
+    assert.equal(CONFIG.server.port, 3222, "the running configuration keeps the port the listener is bound to");
     assert.equal(getNestedValue(await readPersistedJson(ctx, "config.json"), "server.port"), 6000, "the value is on disk");
     assert.deepEqual(getConfigurationGap().held.map((change) => change.path), ["server.port"]);
   });
@@ -104,7 +104,7 @@ describe("POST /config - each class reaches the running process as its rule stat
       assert.deepEqual(changesOf(unrelated.body).deferred, [], "the unrelated save schedules no restart");
       assert.deepEqual(getConfigurationGap().held.map((change) => change.path), ["server.port"], "the earlier change is still pending");
 
-      const cancelling = await postJson(app, "/config", { server: { port: 5589 } });
+      const cancelling = await postJson(app, "/config", { server: { port: 3222 } });
 
       assert.deepEqual(changesOf(cancelling.body).deferred, [], "writing the running value back schedules no restart");
       assert.deepEqual(getConfigurationGap().held, [], "nothing is pending any more");
@@ -219,7 +219,7 @@ describe("POST /config - the pending view the response carries and the page rend
 
       await using ctx = await createIntegrationContext();
       const app = await boot(ctx);
-      const marker = "Takes effect after mCast restarts. Running value: " + String(CONFIG.server.port) + ".";
+      const marker = "Takes effect after mTuner restarts. Running value: " + String(CONFIG.server.port) + ".";
       const page = async (): Promise<string> => (await fetch(app.urlFor("/"))).text();
       const labelStart = (html: string): number => html.indexOf("<label class=\"form-label\" for=\"server-port\">");
       const portLabel = (html: string): string => html.slice(labelStart(html), html.indexOf("</label>", labelStart(html)));
@@ -232,7 +232,7 @@ describe("POST /config - the pending view the response carries and the page rend
       assert.equal(savedData.willRestart, false, "manual mode schedules no restart");
       assert.equal(savedData.deferred, false);
       assert.equal(savedData.activeStreams, 0);
-      assert.equal(savedData.message, "Settings saved. Restart mCast for the settings marked Restart to take effect.");
+      assert.equal(savedData.message, "Settings saved. Restart mTuner for the settings marked Restart to take effect.");
       assert.deepEqual(savedData.pending, [{ kind: "restart", path: "server.port", text: marker }], "the save's own response carries its pending entry");
 
       const marked = await page();

@@ -30,10 +30,10 @@ import type { ServicePackFields } from "./profiles.shared.ts";
  * - "hboGrid": Enter the live channel hub, read the channel tile rail for a matching channel name, and navigate to its watch page. Caches every channel's
  *   watch URL from the rail so later tunes navigate to it directly. Used by HBO Max. Shares implementation with discoveryHub via the wbdHub factory.
  * - "lgChannels": Hand LG Channels' web application its channel id through the sessionStorage deeplink keys it reads on load, from a new-document script, then
- *   load the bare home page. The id comes from the channel's address (LG's share link or ?chId=) or its Channel Selector. Used by LG Channels (mCast).
+ *   load the bare home page. The id comes from the channel's address (LG's share link or ?chId=) or its Channel Selector. Used by LG Channels (mTuner).
  * - "none": No channel selection needed (single-channel sites). This is the default.
  * - "philoGuide": Read the lineup from the guide's own GraphQL query, which a new-document script notes as the application sends it, match the channel by
- *   name, and open its channel link. The same script presses Jump to Live on every player page. Used by Philo (mCast).
+ *   name, and open its channel link. The same script presses Jump to Live on every player page. Used by Philo (mTuner).
  * - "slingGrid": Find channel by data-testid in a virtualized A-Z guide grid, scroll via binary search on .guide-cell scrollTop, click the on-now program
  *   cell. Used by Sling TV.
  * - "spectrumGrid": Find channel by callsign or display name in a non-virtualized AngularJS guide grid, extract the Gracenote tmsid from channel logo URLs,
@@ -135,12 +135,12 @@ export interface ProfileCategoryInfo {
 export const PROFILE_CATEGORIES = [
   {
 
-    description: "For single-channel sites whose video plays in the page itself. mCast starts the video and styles it to fill the picture.", key: "standard",
+    description: "For single-channel sites whose video plays in the page itself. mTuner starts the video and styles it to fill the picture.", key: "standard",
     requiresSelector: false, title: "Standard"
   },
   {
 
-    description: "For single-channel sites whose player is embedded in an iframe. mCast finds the video inside the frame and styles it to fill the picture.",
+    description: "For single-channel sites whose player is embedded in an iframe. mTuner finds the video inside the frame and styles it to fill the picture.",
     key: "embedded", requiresSelector: false, title: "Embedded"
   },
   {

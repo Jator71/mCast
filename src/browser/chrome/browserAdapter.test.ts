@@ -184,7 +184,7 @@ describe("defaultBrowserAdapterPorts", () => {
     assert.equal(defaultBrowserAdapterPorts.noteSharedWindow, noteSharedWindow, "the shared window is recorded by sharedWindow.ts's reader");
     assert.equal(defaultBrowserAdapterPorts.seedProfile, seedProfilePreferences, "the profile is seeded by profileSeed.ts's merge");
     assert.equal(defaultBrowserAdapterPorts.detectCapabilities.name, "detectBrowserCapabilities", "detection is hardwareDetection.ts's probe");
-    assert.equal(defaultBrowserAdapterPorts.installIdentity.name, "installConfiguredIdentity", "the identity is mCast's browserIdentity.ts");
+    assert.equal(defaultBrowserAdapterPorts.installIdentity.name, "installConfiguredIdentity", "the identity is mTuner's browserIdentity.ts");
     assert.equal(defaultBrowserAdapterPorts.policy.name, "buildRelaunchPolicy", "the relaunch bounds come from the module's own policy reader");
     assert.equal(defaultBrowserAdapterPorts.terminateChrome.name, "terminateChromeInstance", "and the teardown is chromeProcesses.ts's");
   });
@@ -1384,7 +1384,7 @@ describe("createBrowserAdapter", () => {
   test("a mark raises the alarm's sentence once", async (t) => {
 
     const alarm = "Chrome could not start a capture (%s). Streams already running continue, and new stream requests are refused with a 503 until it " +
-      "recovers. mCast re-checks it periodically and relaunches it as soon as nothing is using it.";
+      "recovers. mTuner re-checks it periodically and relaunches it as soon as nothing is using it.";
     const error = t.mock.method(LOG, "error", () => undefined);
     const world = makeAdapterWorld([ makeCaptureBrowserDouble(), makeCaptureBrowserDouble() ], NO_STREAMS);
     const marked = firstOf(world.doubles);

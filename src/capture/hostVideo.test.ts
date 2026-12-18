@@ -1,4 +1,4 @@
-/* mCast addition (not part of PrismCast).
+/* mTuner addition (not part of PrismCast).
  *
  * hostVideo.test.ts: Unit tests for the host's encoder of a recording's uncompressed video: the Annex B split across chunk boundaries, the avcC description built
  * from the stream's parameter sets, the child spawned once from the first frame's layout, the frames queued while the spawn runs, a frame whose layout moved

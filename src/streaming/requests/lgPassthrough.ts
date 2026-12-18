@@ -1,4 +1,4 @@
-/* Copyright(C) 2026, mCast contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
+/* Copyright(C) 2026, mTuner contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
  * lgPassthrough.ts: Serving an LG Channels channel in passthrough mode: an HLS redirect, or an FFmpeg copy to MPEG-TS.
  */
@@ -13,7 +13,7 @@ import { pumpHls } from "./hlsPump.ts";
 import { systemClock } from "homebridge-plugin-utils";
 
 /* In passthrough mode (Settings > LG Channels Mode), a request for a channel whose first source is on LG Channels never reaches Chrome. An HLS request is
- * answered with LG's own master playlist, fetched by mCast and rewritten with absolute addresses, so the client plays LG's variants and segments directly. It is
+ * answered with LG's own master playlist, fetched by mTuner and rewritten with absolute addresses, so the client plays LG's variants and segments directly. It is
  * served rather than redirected to because some players (Emby's and Channels DVR's tuners among them) resolve a playlist's relative addresses against the
  * address they asked for, not the one a redirect landed on. An MPEG-TS request, from an HDHomeRun client that cannot follow a redirect to HLS, is answered
  * by FFmpeg reading LG's stream and copying it to MPEG-TS, with no re-encode. Neither registers a stream: nothing holds a tuner, and nothing shows under Current
@@ -72,7 +72,7 @@ export async function redirectToLgStream(channelName: string, chId: string, res:
 }
 
 /**
- * Builds FFmpeg's arguments for remuxing the segments mCast feeds it on stdin to MPEG-TS on stdout, with no re-encode. The output flags match the capture path's
+ * Builds FFmpeg's arguments for remuxing the segments mTuner feeds it on stdin to MPEG-TS on stdout, with no re-encode. The output flags match the capture path's
  * MPEG-TS remuxer, so an HDHomeRun client sees the same stream shape either way.
  * @returns The argv, excluding the binary.
  */
@@ -176,7 +176,7 @@ export async function relayLgStreamAsMpegTs(channelName: string, chId: string, r
     relay.kill();
   });
 
-  // mCast reads LG's playlist and segments itself and feeds them to FFmpeg, whose own HLS reader refuses LG's streams.
+  // mTuner reads LG's playlist and segments itself and feeds them to FFmpeg, whose own HLS reader refuses LG's streams.
   void pumpHls(relay.stdin, { label: channelName, signal: stop.signal, url: streamUrl, userAgent: LG_PASSTHROUGH_USER_AGENT }).then((reason) => {
 
     if(reason !== "aborted") {

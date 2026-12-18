@@ -97,7 +97,7 @@ export interface RecordingSettings {
   readonly videoBitsPerSecond: number;
   readonly videoConstraints: VideoConstraints;
 
-  // mCast: set when the host encodes the video, so the recording worker sends the tab's frames uncompressed instead of encoding them with WebCodecs: "gpu" for
+  // mTuner: set when the host encodes the video, so the recording worker sends the tab's frames uncompressed instead of encoding them with WebCodecs: "gpu" for
   // FFmpeg on the GPU through VA-API, "cpu" for FFmpeg's libx264. Absent, the worker encodes the video itself.
   readonly hostVideo?: "cpu" | "gpu";
 }

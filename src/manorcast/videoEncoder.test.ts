@@ -1,4 +1,4 @@
-/* mCast addition (not part of PrismCast).
+/* mTuner addition (not part of PrismCast).
  *
  * videoEncoder.test.ts: Unit tests for the video encoder choice the environment makes, the FFmpeg argv of the host's video encoder, where its color conversion
  * runs, and the rate-limited log of the frames it drops.
@@ -142,7 +142,7 @@ describe("describeHostLoad", () => {
 
     describeHostLoad();
 
-    assert.match(describeHostLoad(), /^Host load \d+\.\d on \d+ CPUs, mCast process \d+% CPU, event loop delay up to \d+ ms$/);
+    assert.match(describeHostLoad(), /^Host load \d+\.\d on \d+ CPUs, mTuner process \d+% CPU, event loop delay up to \d+ ms$/);
   });
 });
 

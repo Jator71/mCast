@@ -48,7 +48,7 @@ export interface TabCaptureDeps {
   readonly identifyTab: typeof identifyTab;
   readonly spawnAudioEncoder: HostAudioSpawn;
 
-  // mCast: the host's video encoder, which a recording whose settings ask the host to encode its video starts at its first frame.
+  // mTuner: the host's video encoder, which a recording whose settings ask the host to encode its video starts at its first frame.
   readonly spawnVideoEncoder?: HostVideoSpawn;
   readonly startTabCapture: typeof startTabCapture;
 }

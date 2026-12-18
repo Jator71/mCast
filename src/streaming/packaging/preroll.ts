@@ -1098,7 +1098,7 @@ export function computePrerollWindow(options: PrerollWindowOptions): number {
  */
 export interface PrerollEntryOptions {
 
-  // Base URL for constructing absolute preroll segment URIs (e.g., "http://192.168.1.100:5589").
+  // Base URL for constructing absolute preroll segment URIs (e.g., "http://192.168.1.100:3222").
   baseUrl: string;
 
   // Total number of preroll segments, every pass of the loop they reach included. Entries are produced for indices in [startIndex, prerollSegmentCount).
@@ -1144,7 +1144,7 @@ const PREROLL_ROUTE_PARAMETERS = ":codec/:surface/:cadence/:level/:pass";
 /**
  * Builds the URI of a preroll variant's init segment. This is the one spelling of that path: the startup playlist's map entry, the composite playlists the capture
  * segmenter and the native proxy build while preroll entries are in their window, and the init route itself all take it from here.
- * @param baseUrl - The server's external URL (e.g., "http://192.168.1.100:5589"), or the empty string for the route's own path.
+ * @param baseUrl - The server's external URL (e.g., "http://192.168.1.100:3222"), or the empty string for the route's own path.
  * @param variant - The preroll variant, or the route's parameters.
  * @returns The init segment's URI.
  */
@@ -1301,7 +1301,7 @@ export function commitPrerollBoundary(hls: HLSState, now: number): number {
  */
 export interface PrerollPlaylistOptions extends ProgressiveRevealOptions {
 
-  // The server's external URL (e.g., "http://192.168.1.100:5589").
+  // The server's external URL (e.g., "http://192.168.1.100:3222").
   readonly baseUrl: string;
 
   // The position a resumed stream continues from, its media sequence and its discontinuity sequence, or null for a fresh start.
@@ -1508,7 +1508,7 @@ const PREROLL_DELAY_MS = 9000;
  * Derives the server's external URL from a request, the base every absolute preroll segment URL is built on: the forwarded host when a proxy names one, the
  * request's own host otherwise, and the configured listener as the last resort.
  * @param req - The request a client made.
- * @returns The base URL (e.g., "http://192.168.1.100:5589").
+ * @returns The base URL (e.g., "http://192.168.1.100:3222").
  */
 function requestBaseUrl(req: Request): string {
 

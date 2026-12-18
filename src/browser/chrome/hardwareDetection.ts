@@ -294,9 +294,9 @@ export async function detectBrowserCapabilities(browser: Browser): Promise<void>
 
         const hardware = decideHardwareEncoding(facts, answers);
 
-        // mCast: when Chrome's GPU report alone named H.264, the capture extension is asked too, because the GPU report can name a codec that the WebCodecs
+        // mTuner: when Chrome's GPU report alone named H.264, the capture extension is asked too, because the GPU report can name a codec that the WebCodecs
         // encoder, the one captures run on, still refuses in hardware. The answer only draws a warning, so a capture's own marker stays the final word.
-        // mCast: when the host encodes the video with FFmpeg (MANORCAST_VIDEO_ENCODER), Chrome's encoder is never used, so its answer would only mislead.
+        // mTuner: when the host encodes the video with FFmpeg (MANORCAST_VIDEO_ENCODER), Chrome's encoder is never used, so its answer would only mislead.
         const hostVideo = describeHostVideoEncoder(readVideoEncoderChoice());
 
         if(hostVideo) {
@@ -314,7 +314,7 @@ export async function detectBrowserCapabilities(browser: Browser): Promise<void>
 
             if(!answer.hardware) {
 
-              // mCast: an info line, not a warning. Chrome's CPU encoder is the recommended default: on an Intel host it holds three 720p60 streams where
+              // mTuner: an info line, not a warning. Chrome's CPU encoder is the recommended default: on an Intel host it holds three 720p60 streams where
               // the GPU path, which has Chrome copy every frame out uncompressed, collapses at three.
               LOG.info("Capture video is encoded by Chrome on the CPU, since Chrome's WebCodecs encoder does not use the GPU on %s. That is the recommended " +
                 "setup for several streams. MANORCAST_VIDEO_ENCODER=vaapi moves the encode to the GPU through FFmpeg, which suits one or two streams.", renderer);
@@ -365,7 +365,7 @@ export async function detectBrowserCapabilities(browser: Browser): Promise<void>
 
   } catch(error) {
 
-    LOG.warn("Chrome capability detection failed: %s. mCast keeps the hardware encoding result saved from an earlier launch of this Chrome version, or " +
+    LOG.warn("Chrome capability detection failed: %s. mTuner keeps the hardware encoding result saved from an earlier launch of this Chrome version, or " +
       "treats hardware encoding as unknown when none was saved.", formatError(error));
   } finally {
 

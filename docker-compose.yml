@@ -1,22 +1,22 @@
 services:
-  mcast:
+  mtuner:
     # 2026.11.25
-    # GitHub home for this project with setup instructions: https://github.com/Jator71/mCast.
-    # Docker container home for this project: https://github.com/Jator71/mCast/pkgs/container/mcast.
-    image: ghcr.io/jator71/mcast:${TAG:-latest}
-    container_name: mcast
-    hostname: mcast
+    # GitHub home for this project with setup instructions: https://github.com/Jator71/mTuner.
+    # Docker container home for this project: https://github.com/Jator71/mTuner/pkgs/container/mtuner.
+    image: ghcr.io/jator71/mtuner:${TAG:-latest}
+    container_name: mtuner
+    hostname: mtuner
     dns_search: ${DOMAIN:-localdomain}
     shm_size: '2gb'
     #devices:
       #- /dev/dri:/dev/dri
     ports:
-      - ${HOST_PORT:-5589}:${PORT:-5589}
+      - ${HOST_PORT:-3222}:${PORT:-3222}
       - ${HOST_VNC_PORT:-5900}:${VNC_PORT:-5900}
       - ${HOST_NOVNC_PORT:-6080}:${NOVNC_PORT:-6080}
       - ${HOST_HDHR_PORT:-5004}:${HDHR_PORT:-5004}
     environment:
-      - PORT=${PORT:-5589}
+      - PORT=${PORT:-3222}
       - VNC_PORT=${VNC_PORT:-5900}
       - NOVNC_PORT=${NOVNC_PORT:-6080}
       - NOVNC_PASSWORD=${NOVNC_PASSWORD:-}
@@ -29,7 +29,7 @@ services:
       - MANORCAST_VIDEO_ENCODER=${MANORCAST_VIDEO_ENCODER:-chrome} # chrome (default, recommended), vaapi = Intel GPU encode via FFmpeg (needs /dev/dri; 1-2 streams), x264 = CPU encode via FFmpeg.
       - LIBVA_DRIVER_NAME=${LIBVA_DRIVER_NAME:-iHD} # Override below with LIBVA_DRIVER_NAME=i965 for older Intel GPUs (pre-Gen 9 aka Skylake).
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:${PORT:-5589}/health"]
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:${PORT:-3222}/health"]
       interval: 30s
       timeout: 10s
       retries: 3

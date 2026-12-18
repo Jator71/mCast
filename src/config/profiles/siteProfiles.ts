@@ -80,7 +80,7 @@ export const SITE_PROFILES: Record<string, SiteProfile> = {
   brightcove: {
 
     category: "standard",
-    description: "Brightcove player sites: mCast waits for network activity to settle, so the player is ready before playback starts.",
+    description: "Brightcove player sites: mTuner waits for network activity to settle, so the player is ready before playback starts.",
     extends: "standard",
     selectReadyVideo: true,
     summary: "Brightcove players (network wait)",
@@ -93,7 +93,7 @@ export const SITE_PROFILES: Record<string, SiteProfile> = {
 
     category: "standard",
     clickToPlay: true,
-    description: "Sites requiring a click to start playback: mCast clicks the video to start it. Use clickSelector for play button overlays.",
+    description: "Sites requiring a click to start playback: mTuner clicks the video to start it. Use clickSelector for play button overlays.",
     extends: "standard",
     summary: "Click-to-play"
   },
@@ -103,7 +103,7 @@ export const SITE_PROFILES: Record<string, SiteProfile> = {
   dynamic: {
 
     category: "standard",
-    description: "Sites that load their player dynamically: mCast waits for network activity to settle before starting playback.",
+    description: "Sites that load their player dynamically: mTuner waits for network activity to settle before starting playback.",
     extends: "standard",
     summary: "Dynamic sites (network wait)",
     waitForNetworkIdle: true
@@ -114,7 +114,7 @@ export const SITE_PROFILES: Record<string, SiteProfile> = {
   embeddedDynamicMultiVideo: {
 
     category: "embedded",
-    description: "Iframe-embedded players with multiple video elements: mCast waits for network activity to settle and selects the video that is ready to play.",
+    description: "Iframe-embedded players with multiple video elements: mTuner waits for network activity to settle and selects the video that is ready to play.",
     extends: "embeddedPlayer",
     selectReadyVideo: true,
     summary: "Embedded multi-video (network wait)",
@@ -131,7 +131,7 @@ export const SITE_PROFILES: Record<string, SiteProfile> = {
   embeddedPlayer: {
 
     category: "embedded",
-    description: "Intermediate base profile for iframe-embedded players: mCast finds the video inside the frame and fills the picture with it.",
+    description: "Intermediate base profile for iframe-embedded players: mTuner finds the video inside the frame and fills the picture with it.",
     extends: "standard",
     needsIframeHandling: true,
     summary: "Embedded iframe players"
@@ -143,7 +143,7 @@ export const SITE_PROFILES: Record<string, SiteProfile> = {
   embeddedVolumeLock: {
 
     category: "embedded",
-    description: "Iframe-embedded players that aggressively mute audio after page load: mCast locks the volume so the site cannot mute it again.",
+    description: "Iframe-embedded players that aggressively mute audio after page load: mTuner locks the volume so the site cannot mute it again.",
     extends: "embeddedPlayer",
     lockVolumeProperties: true,
     summary: "Embedded players that auto-mute"
@@ -180,7 +180,7 @@ export const SITE_PROFILES: Record<string, SiteProfile> = {
   multiVideo: {
 
     category: "standard",
-    description: "Sites with multiple video elements: mCast selects the video that is ready to play rather than the first one on the page.",
+    description: "Sites with multiple video elements: mTuner selects the video that is ready to play rather than the first one on the page.",
     extends: "standard",
     selectReadyVideo: true,
     summary: "Multi-video sites (ready video)"
@@ -190,7 +190,7 @@ export const SITE_PROFILES: Record<string, SiteProfile> = {
   standard: {
 
     category: "standard",
-    description: "Base profile for sites whose video plays in the page: mCast starts playback and styles the video to fill the picture, with no extra handling.",
+    description: "Base profile for sites whose video plays in the page: mTuner starts playback and styles the video to fill the picture, with no extra handling.",
     summary: "Standard players (no extra handling)"
   },
 
@@ -291,7 +291,7 @@ export const PROVIDER_PROFILES: Record<string, SiteProfile> = {
     summary: "Disney+ (tile + play button, needs selector)"
   },
 
-  // mCast: Profile for LG Channels (lgchannels.com), LG's free ad-supported service. The lgChannels strategy hands the application its channel through the
+  // mTuner: Profile for LG Channels (lgchannels.com), LG's free ad-supported service. The lgChannels strategy hands the application its channel through the
   // sessionStorage deeplink it reads on load and loads the bare home page, and refuses a tune LG's Terms of Use block. The player is video.js with one video,
   // which loads paused with no data, so the profile takes the first video rather than waiting for a ready one (a ready-video selection never picked it, so
   // playback never started). hideSelector keeps video.js's controls, play button and poster out of the capture.

@@ -129,7 +129,7 @@ export function generateConfigurationStyles(): string {
     ".advanced-section[open] > .section-header .section-chevron { " + CHEVRON_OPEN + " }",
     ".section-title { color: var(--text-heading); font-weight: 600; }",
 
-    // mCast: the Settings title is a title chip with the Dashboard's orange edges, and each section title below it a smaller chip with blue edges.
+    // mTuner: the Settings title is a title chip with the Dashboard's orange edges, and each section title below it a smaller chip with blue edges.
     "#" + MAIN_TAB_GROUP.panelPrefix + "config > .tab-title { display: inline-block; padding: 1px 12px; border-right: 3px solid var(--dashboard-bracket); " +
       "border-left: 3px solid var(--dashboard-bracket); border-radius: 8px; }",
     ".settings-section-header, .advanced-section .section-title { display: inline-block; padding: 1px 10px; border-right: 3px solid var(--settings-bracket); " +

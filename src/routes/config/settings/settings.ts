@@ -838,7 +838,7 @@ function validateSettingValue(setting: SettingMetadata, value: unknown): string 
 
         if(!validValues.has(entry)) {
 
-          return setting.label + " must hold only values mCast supports.";
+          return setting.label + " must hold only values mTuner supports.";
         }
       }
 
@@ -1316,7 +1316,7 @@ export function setupSettingsRoutes(app: Express): void {
        */
       if(!Object.keys(DEFAULTS).some((category) => Object.hasOwn(importedConfig, category))) {
 
-        sendValidationError(res, "This file holds no mCast settings.");
+        sendValidationError(res, "This file holds no mTuner settings.");
 
         return;
       }
@@ -1467,7 +1467,7 @@ export function setupSettingsRoutes(app: Express): void {
 
     if(!canRestartItself()) {
 
-      sendValidationError(res, "Cannot restart: nothing starts mCast again after it exits. Restart it by hand.");
+      sendValidationError(res, "Cannot restart: nothing starts mTuner again after it exits. Restart it by hand.");
 
       return;
     }

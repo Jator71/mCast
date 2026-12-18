@@ -416,7 +416,7 @@ describe("POST /config/import - values are validated by runtime type", () => {
 
   test("a quoted number in a port field is rejected even when the number itself is in range", async () => {
 
-    /* 5589 sits inside the port field's declared 1-65535 range, so the bounds check has nothing to say about it. Only the runtime type check can
+    /* 3222 sits inside the port field's declared 1-65535 range, so the bounds check has nothing to say about it. Only the runtime type check can
      * reject this document, which is what makes the fixture prove the type check rather than the bounds check.
      */
     await using ctx = await createIntegrationContext();
@@ -427,7 +427,7 @@ describe("POST /config/import - values are validated by runtime type", () => {
 
     const response = await fetch(urlFor("/config/import"), {
 
-      body: JSON.stringify({ server: { port: "5589" } }),
+      body: JSON.stringify({ server: { port: "3222" } }),
       headers: { "content-type": "application/json" },
       method: "POST"
     });

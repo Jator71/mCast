@@ -407,7 +407,7 @@ export function getTuneHistoryFilePath(): string {
 }
 
 /**
- * Returns the folder mCast keeps its guide data in: each source's last download and the merged guide it serves.
+ * Returns the folder mTuner keeps its guide data in: each source's last download and the merged guide it serves.
  * @returns The absolute path to the guide folder inside the data directory.
  */
 export function getGuideDirectory(): string {

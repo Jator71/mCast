@@ -507,7 +507,7 @@ export async function setupStream(options: StreamSetupOptions, onSourceFailed: M
        * nothing a DRM stream could use; every stream carries an identity, ad-hoc URLs included, so that lookup needs no guard. The lookup reads the setup clock's
        * monotonic reading, the timeline the probe ages and stamps its entries on.
        */
-      // mCast: LG Channels is always captured until its streams have been checked through ad breaks, so its channels need no Force capture of their own.
+      // mTuner: LG Channels is always captured until its streams have been checked through ad breaks, so its channels need no Force capture of their own.
       const skipInterception = (channel?.forceCapture === true) || isLgChannelsUrl(url) || (getCachedEncryption(probeIdentity, deps.clock.monotonic()) === "drm");
 
       // Build the persistResolution closure for the tuned source. When the resolution layer in selectChannel() converts a category selector to a concrete call sign,
@@ -621,7 +621,7 @@ export async function setupStream(options: StreamSetupOptions, onSourceFailed: M
 
     const { captureSession, context, directTune, manifestInterception, page } = captureResult;
 
-    // mCast: learn the source's frame rate while it plays, for its next tune. See manorcast/frameRate.ts.
+    // mTuner: learn the source's frame rate while it plays, for its next tune. See manorcast/frameRate.ts.
     if(sourceKey) {
 
       void learnSourceFrameRate(context, sourceKey, signal, readPageTuner(captureResult.page) === null);

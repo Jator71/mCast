@@ -330,7 +330,7 @@ describe("getNodeFirstEnvironment", () => {
   });
 });
 
-describe("getmCastEntryPoint", () => {
+describe("getmTunerEntryPoint", () => {
 
   test("returns index.js in the src directory of the package root", () => {
 
@@ -344,7 +344,7 @@ describe("getmCastEntryPoint", () => {
   });
 });
 
-describe("getmCastWorkingDirectory", () => {
+describe("getmTunerWorkingDirectory", () => {
 
   test("returns the parent of the parent of the entry point", () => {
 

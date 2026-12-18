@@ -1,6 +1,6 @@
 /* Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
- * tuneHistory.shared.ts: The wire shape of the Dashboard's Recently tuned card: the last channels mCast tuned, newest first, which the server keeps and sends and
+ * tuneHistory.shared.ts: The wire shape of the Dashboard's Recently tuned card: the last channels mTuner tuned, newest first, which the server keeps and sends and
  * the page renders.
  */
 

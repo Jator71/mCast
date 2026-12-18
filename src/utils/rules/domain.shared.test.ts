@@ -24,7 +24,7 @@ describe("extractDomain", () => {
 
   test("returns the hostname unchanged for a single-part hostname like localhost", () => {
 
-    assert.equal(extractDomain("http://localhost:5589"), "localhost");
+    assert.equal(extractDomain("http://localhost:3222"), "localhost");
   });
 
   test("returns the original URL when parsing fails", () => {
@@ -48,7 +48,7 @@ describe("extractDomain", () => {
     /* Detector: without the IP-literal check the last-two-parts rule renders "10.0.1.50" as "1.50", which names nothing. The URL carries a port and a path because
      * URL.hostname strips both, and this row is what proves the check reads the bare hostname rather than the authority.
      */
-    assert.equal(extractDomain("http://10.0.1.50:5589/hls/nbc/stream.m3u8"), "10.0.1.50");
+    assert.equal(extractDomain("http://10.0.1.50:3222/hls/nbc/stream.m3u8"), "10.0.1.50");
     assert.equal(extractDomain("http://192.168.1.1/"), "192.168.1.1", "a four-part private address is not shortened either");
   });
 
@@ -56,7 +56,7 @@ describe("extractDomain", () => {
 
     // Parity: URL.hostname returns an IPv6 literal bracketed and with no dots, so the part-count rule already returned it unchanged. This row asserts the
     // IP-literal check did not disturb that.
-    assert.equal(extractDomain("http://[2001:db8::1]:5589/hls/nbc/stream.m3u8"), "[2001:db8::1]");
+    assert.equal(extractDomain("http://[2001:db8::1]:3222/hls/nbc/stream.m3u8"), "[2001:db8::1]");
   });
 });
 
@@ -111,7 +111,7 @@ describe("extractDomain, as the status display labels a stream's site", () => {
     /* Localhost has only one hostname segment, so the part count leaves it as it stands and it renders as the literal 'localhost'. Asserting this case ensures
      * local-development URLs don't render as 'localhost.localhost' or similar nonsense.
      */
-    assert.equal(extractDomain("http://localhost:5589/stream"), "localhost");
+    assert.equal(extractDomain("http://localhost:3222/stream"), "localhost");
   });
 
   test("returns an IPv4 host whole, so a stream tuned by address is labeled with its whole address", () => {
@@ -119,9 +119,9 @@ describe("extractDomain, as the status display labels a stream's site", () => {
     /* Detector for the dotted-quad check: without it the last-two-parts rule renders "10.0.1.50" as "1.50" in the popover, which names nothing. The bracketed IPv6
      * row is parity - URL.hostname yields it with no dots, so the part-count branch already returns it whole.
      */
-    assert.equal(extractDomain("http://10.0.1.50:5589/hls/nbc/stream.m3u8"), "10.0.1.50");
+    assert.equal(extractDomain("http://10.0.1.50:3222/hls/nbc/stream.m3u8"), "10.0.1.50");
     assert.equal(extractDomain("http://192.168.1.1/"), "192.168.1.1", "a four-part private address is not shortened either");
-    assert.equal(extractDomain("http://[2001:db8::1]:5589/stream"), "[2001:db8::1]", "a bracketed IPv6 literal stays whole");
+    assert.equal(extractDomain("http://[2001:db8::1]:3222/stream"), "[2001:db8::1]", "a bracketed IPv6 literal stays whole");
   });
 });
 
