@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 mCast (called ManorCast before 0.2.4) is numbered on its own, by generation: 0.1 was the private fork of PrismCast 1.14, and 0.2 is this public fork of PrismCast 2.0.1. The 1.x and 2.x
 entries below the mCast and ManorCast ones are HJD's, for the PrismCast releases mCast is built on.
 
+## 0.3.8 (2026-12-18)
+  * Fix: the LG Channels passthrough MPEG-TS link (`/stream/<channel>`, used by HDHomeRun clients and the MPEG-TS playlist) played nothing. FFmpeg's own HLS reader refused LG's streams ("Invalid data found when processing input"). mCast now downloads LG's playlist and segments itself and hands them to FFmpeg, which only remuxes them to MPEG-TS.
+
 ## 0.3.7 (2026-12-18)
   * Fix: LG Channels passthrough played in VLC but not in Emby or Channels DVR. HLS clients now get LG's playlist from mCast with every address made absolute, instead of a redirect to LG, so players that read relative addresses against the address they asked for find LG's streams. The MPEG-TS (HDHomeRun) copy now uses the system FFmpeg, which in the Docker image is Debian's full build with HTTPS and HLS support, ahead of the bundled one.
   * Change: the log shows which FFmpeg the LG MPEG-TS copy runs, when its first data arrives, and FFmpeg's own errors as warnings.
