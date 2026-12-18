@@ -58,20 +58,20 @@ export interface ResolvedVideoEncoderConfig {
 
   readonly config: VideoEncoderConfig;
 
-  // mCast: the frame rate a hardware encoder that refuses the requested rate is configured at, or null when the encoder runs at the requested rate.
+  // mTuner: the frame rate a hardware encoder that refuses the requested rate is configured at, or null when the encoder runs at the requested rate.
   readonly encodeRateCap: number | null;
   readonly step: EncoderStep;
 }
 
 /**
- * mCast: the highest frame rate Chrome's VA-API encoder on Linux accepts. Its vaapi_wrapper holds kMaxEncoderFramerate at 30, so a 60 fps capture is refused a
+ * mTuner: the highest frame rate Chrome's VA-API encoder on Linux accepts. Its vaapi_wrapper holds kMaxEncoderFramerate at 30, so a 60 fps capture is refused a
  * hardware encoder and falls to software. A capture asking for more is configured at this rate, with its bitrate scaled to the frames the tab really delivers, so
  * the GPU encodes every frame and the stream keeps the bitrate it asked for.
  */
 export const HARDWARE_FRAME_RATE_CAP = 30;
 
 /**
- * mCast: returns the encoder's frame rate and bitrate for a capture whose tab delivers frames at a given rate, under a frame rate cap. Below the cap the encoder runs
+ * mTuner: returns the encoder's frame rate and bitrate for a capture whose tab delivers frames at a given rate, under a frame rate cap. Below the cap the encoder runs
  * at the delivered rate and the target bitrate. Above it the encoder runs at the cap, and because the encoder budgets bits per expected frame, the bitrate is scaled
  * down by the cap over the delivered rate, so the frames the tab really delivers add up to the target bitrate.
  * @param rate - The rate the tab delivers frames at, or is asked to.
@@ -90,7 +90,7 @@ export function cappedEncoderRate(rate: number, targetBitrate: number, cap: numb
 }
 
 /**
- * mCast: returns a capture as a hardware encoder capped at HARDWARE_FRAME_RATE_CAP is asked about it, or null when the capture asks for no more than the cap.
+ * mTuner: returns a capture as a hardware encoder capped at HARDWARE_FRAME_RATE_CAP is asked about it, or null when the capture asks for no more than the cap.
  * @param capture - The capture.
  * @returns The capped capture, or null.
  */
@@ -146,7 +146,7 @@ export interface VideoEncoding {
  */
 export function encoderAttempts(bitrateMode: VideoBitrateMode): readonly EncoderStep[] {
 
-  // mCast: a hardware encoder is also asked at constant before any software step, because Chrome's VA-API encoder on Linux refuses a variable rate unless its
+  // mTuner: a hardware encoder is also asked at constant before any software step, because Chrome's VA-API encoder on Linux refuses a variable rate unless its
   // ChromeOSHWVBREncoding feature is on, and a GPU encoding at a constant rate beats the CPU encoding at a variable one.
   const modesFor = (acceleration: HardwareAcceleration): VideoBitrateMode[] =>
     Array.from(new Set<VideoBitrateMode>((acceleration === "prefer-hardware") ? [ bitrateMode, "variable", "constant" ] : [ bitrateMode, "variable" ]));
@@ -210,7 +210,7 @@ export async function resolveVideoEncoderConfig(capture: VideoCapture, bitrateMo
       return { config: videoEncoderConfig(capture, step), encodeRateCap: null, step };
     }
 
-    // mCast: a hardware encoder that refuses the requested rate is asked again at the cap, before any software step.
+    // mTuner: a hardware encoder that refuses the requested rate is asked again at the cap, before any software step.
     // eslint-disable-next-line no-await-in-loop -- as above.
     if(capped && (step.acceleration === "prefer-hardware") && await isVideoCaptureSupported(capped, step)) {
 
@@ -341,10 +341,10 @@ export interface StartVideoEncodingOptions {
   // The configuration of the step resolveVideoEncoderConfig accepted.
   readonly config: VideoEncoderConfig;
 
-  // mCast: the frame rate cap the configuration was accepted under, or null for none. A capped encoding reads its requested rate and bitrate from these two.
+  // mTuner: the frame rate cap the configuration was accepted under, or null for none. A capped encoding reads its requested rate and bitrate from these two.
   readonly encodeRateCap?: number | null;
 
-  // mCast: the frame rate and bitrate the capture asked for, which a capped configuration does not carry. Each defaults to the configuration's own.
+  // mTuner: the frame rate and bitrate the capture asked for, which a capped configuration does not carry. Each defaults to the configuration's own.
   readonly requestedFrameRate?: number;
   readonly targetBitrate?: number;
 

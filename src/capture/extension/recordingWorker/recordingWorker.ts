@@ -118,7 +118,7 @@ async function openSocket({ index, port, token }: { index: number; port: string;
  */
 async function resolveEncoderConfig(settings: RecordingSettings): Promise<{ audioPlan: AudioPlan; resolved: ResolvedVideoEncoderConfig | null }> {
 
-  // mCast: a recording whose host encodes the video configures no video encoder here.
+  // mTuner: a recording whose host encodes the video configures no video encoder here.
   if(settings.hostVideo !== undefined) {
 
     return { audioPlan: await resolveAudioPlan(settings.audioBitsPerSecond), resolved: null };
@@ -276,7 +276,7 @@ function feed({ audio, video }: Extract<RecordingRequest, { type: "feed" }>): vo
       }
     };
 
-    // mCast: a recording whose host encodes the video sends the tab's frames uncompressed, and the host's encoder is the GPU.
+    // mTuner: a recording whose host encodes the video sends the tab's frames uncompressed, and the host's encoder is the GPU.
     videoEncoding = !resolved ? startRawVideo({ onError: fail, onFirstFrame: (timestampUs: number) => { arrive("video", timestampUs); }, readable: video,
       shedBoundFrames: settings.shedBoundFrames, writer }) : startVideoEncoding({ config: resolved.config, encodeRateCap: resolved.encodeRateCap, keyFrameIntervalUs: settings.keyFrameIntervalUs,
       minFrameRate: settings.minFrameRate, requestedFrameRate: settings.frameRate, targetBitrate: settings.videoBitsPerSecond,
@@ -312,9 +312,9 @@ async function hardwareSupport(query: HardwareSupportQuery): Promise<HardwareSup
 
   // The question is asked in the variable mode, the one every capture can fall back to, so its answer names the GPU's support for the codec whatever bitrate
   // mode a stream asks for.
-  // mCast: a hardware encoder that holds only a constant rate, as Chrome's VA-API encoder on Linux does by default, still answers hardware, because the
+  // mTuner: a hardware encoder that holds only a constant rate, as Chrome's VA-API encoder on Linux does by default, still answers hardware, because the
   // capture's ladder asks it at constant before any software step.
-  // mCast: and also at the frame rate cap Chrome's VA-API encoder holds, which a capture asking for more is configured at on a hardware encoder.
+  // mTuner: and also at the frame rate cap Chrome's VA-API encoder holds, which a capture asking for more is configured at on a hardware encoder.
   const capped = hardwareCappedCapture(query);
   const asks = [ query, ...(capped ? [ { ...query, ...capped } ] : []) ];
   let hardware = false;

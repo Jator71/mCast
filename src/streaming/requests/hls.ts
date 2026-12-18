@@ -253,7 +253,7 @@ export function validateChannel(channelName: string, { fallbackOff = false, prof
 }
 
 /**
- * mCast: answers the LG Channels channel id a request passes through, when LG Channels Mode is passthrough, no stream for the channel is running already, the
+ * mTuner: answers the LG Channels channel id a request passes through, when LG Channels Mode is passthrough, no stream for the channel is running already, the
  * request names no profile, and the channel's first source is on LG Channels and not locked to capture. A request this answers null for takes the ordinary path,
  * which answers any refusal itself.
  * @param channelName - The channel key from the request URL.
@@ -464,7 +464,7 @@ export async function handleHLSPlaylist(req: Request, res: Response): Promise<vo
     return;
   }
 
-  // mCast: an LG Channels channel in passthrough mode is sent straight to LG's own stream.
+  // mTuner: an LG Channels channel in passthrough mode is sent straight to LG's own stream.
   const lgChannelId = findLgPassthrough(channelName, req);
 
   if(lgChannelId && (await redirectToLgStream(channelName, lgChannelId, res))) {

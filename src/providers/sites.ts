@@ -37,7 +37,7 @@ export const SITE_ROWS: Readonly<Record<string, BuiltinDomainConfig>> = {
   "golfchannel.com": { profile: "standard", service: "Golf Channel" },
   "history.com": { profile: "standard", service: "History.com" },
   "lakeshorepbs.org": { iconUrl: "https://video.lakeshorepbs.org/favicons/favicon-180x180.png", profile: "embeddedPlayer", service: "Lakeshore PBS" },
-  // mCast: LG Channels. Its channels load the bare home page with the channel handed over in sessionStorage (providers/lgchannels/), and are always captured.
+  // mTuner: LG Channels. Its channels load the bare home page with the channel handed over in sessionStorage (providers/lgchannels/), and are always captured.
   // LG's ad-inserted streams were still loading when the default video wait ran out (2026-12-17), so the wait is longer here.
   "lgchannels.com": { iconUrl: "https://lgchannels.com/lgch_logo_new.png", profile: "lgChannels", service: "LG Channels", videoTimeout: 25000 },
   "ms.now": { iconUrl: "https://www.ms.now/wp-content/uploads/2025/10/cropped-msnow-logo-favicon.webp?w=180", profile: "dynamic", service: "MS NOW" },
@@ -54,7 +54,7 @@ export const SITE_ROWS: Readonly<Record<string, BuiltinDomainConfig>> = {
   "tbs.com": { iconUrl: "https://www.tbs.com/favicon.ico", profile: "standard", service: "TBS.com" },
   "tntdrama.com": { iconUrl: "https://www.tntdrama.com/favicon.ico", profile: "standard", service: "TNT" },
   "trutv.com": { iconUrl: "https://www.trutv.com/favicon.ico", profile: "standard", service: "truTV" },
-  // mCast: the bare usanetwork.com answers with a certificate for other names (net::ERR_CERT_COMMON_NAME_INVALID), so its login opens the www live page.
+  // mTuner: the bare usanetwork.com answers with a certificate for other names (net::ERR_CERT_COMMON_NAME_INVALID), so its login opens the www live page.
   "usanetwork.com": { channelWebsite: true, iconUrl: "https://usanetwork.asset.viewlift.com/images/brand/2025/09/30/usa_favicon-1759230411162.ico",
     loginUrl: "https://www.usanetwork.com/live", profile: "multiChannelThumbnails", service: "USA Network", serviceTag: "usa" },
   "weatherscan.net": { iconUrl: "https://weatherscan.net/favicons/apple-touch-icon.png", profile: "staticPage", service: "Weatherscan" },

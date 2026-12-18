@@ -327,8 +327,8 @@ describe("handleSetupFailure: a tune the browser refused", () => {
 });
 
 // The host the stubbed request names, and the host a request joining a pretuned stream names.
-const HOST = "example.test:5589";
-const JOINING_HOST = "recorder.example.test:5589";
+const HOST = "example.test:3222";
+const JOINING_HOST = "recorder.example.test:3222";
 
 // The fragment durations every readied variant answers with.
 const FRAGMENT_DURATIONS = [ 2, 2, 1.5, 2, 2, 2 ];

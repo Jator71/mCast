@@ -151,7 +151,7 @@ export interface HLSState {
 
   // Preroll management.
 
-  // The base URL for constructing absolute preroll segment URIs in the composite playlist (e.g., "http://192.168.1.100:5589"). Null when no preroll is active.
+  // The base URL for constructing absolute preroll segment URIs in the composite playlist (e.g., "http://192.168.1.100:3222"). Null when no preroll is active.
   prerollBaseUrl: Nullable<string>;
 
   // True from the arming of a preroll variant until live content's first segment is ready, the span in which the standalone preroll playlist loops the variant

@@ -155,7 +155,7 @@ function parseArgs(): ParsedArgs {
     if((arg === "-v") || (arg === "--version")) {
 
       // eslint-disable-next-line no-console
-      console.log("mCast v" + getPackageVersion());
+      console.log("mTuner v" + getPackageVersion());
 
       process.exit(0);
     }

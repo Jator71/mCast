@@ -62,7 +62,7 @@ import { useStreamsOnClock } from "../streamClock.helpers.ts";
 const BASE_TIME_MS = 1700000000000;
 
 // The external URL the playlist rows build their absolute URIs on.
-const BASE_URL = "http://example.test:5589";
+const BASE_URL = "http://example.test:3222";
 
 // The fragment durations the complete encode answers with: one short fragment among full ones, so a row can tell a stored duration apart from the fallback.
 const FRAGMENT_DURATIONS = [ 2, 2, 1.5, 2, 2, 2 ];

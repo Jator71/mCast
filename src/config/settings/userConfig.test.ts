@@ -28,7 +28,7 @@ describe("DEFAULTS", () => {
   test("declares the documented baseline values for the most-checked fields", () => {
 
     // These are the values production code asserts against in many places; asserting them prevents subtle drift.
-    assert.equal(DEFAULTS.server.port, 5589);
+    assert.equal(DEFAULTS.server.port, 3222);
     assert.equal(DEFAULTS.streaming.qualityPreset, "720p-high");
     assert.deepEqual(DEFAULTS.streaming.captureCodecs, [ "h264", "hevc" ]);
     assert.equal(DEFAULTS.streaming.captureAtPreset, false);

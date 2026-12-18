@@ -296,7 +296,7 @@ describe("the class badge on a settings field", () => {
     };
     const html = generateCollapsibleSection(section, NO_CONTEXT);
 
-    assert.match(labelOf(html, "server-port"), /<span class="badge badge-restart" title="Takes effect after mCast restarts\.">Restart<\/span>/,
+    assert.match(labelOf(html, "server-port"), /<span class="badge badge-restart" title="Takes effect after mTuner restarts\.">Restart<\/span>/,
       "the restart setting's label carries the restart badge and its title");
     assert.match(labelOf(html, "playback-stallThreshold"),
       /<span class="badge badge-next-stream" title="Takes effect for streams that start after the save\.">Next stream<\/span>/,
@@ -624,7 +624,7 @@ describe("POST /config/import - a file holding no settings", () => {
         const result = await invoke("post", "/config/import", { body: document });
 
         assert.equal(result.statusCode, 400);
-        assert.equal((result.body as { error: string }).error, "This file holds no mCast settings.");
+        assert.equal((result.body as { error: string }).error, "This file holds no mTuner settings.");
         assert.equal((await readConfig()).config.recovery?.backoffJitter, 0, "the seeded setting stays in the file");
       });
     });
@@ -748,16 +748,16 @@ describe("the pending view of the gap", () => {
       [ settingAt("browser.executablePath"), "Default: empty" ],
       [ settingAt("browser.initTimeout"), "Default: 15 seconds" ],
       [ settingAt("recovery.backoffJitter"), "Default: 1 second" ],
-      [ settingAt("server.port"), "Default: 5589" ],
-      [ { ...settingAt("server.port"), type: "integer" }, "Default: " + (5589).toLocaleString() ],
+      [ settingAt("server.port"), "Default: 3222" ],
+      [ { ...settingAt("server.port"), type: "integer" }, "Default: " + (3222).toLocaleString() ],
       [ settingAt("hdhr.enabled"), "Default: on" ],
       [ { ...settingAt("hdhr.enabled"), path: "channels.setupCompleted" }, "Default: off" ],
-      [ { ...settingAt("hdhr.friendlyName"), displayUnit: "seconds" }, "Default: mCast seconds" ],
+      [ { ...settingAt("hdhr.friendlyName"), displayUnit: "seconds" }, "Default: mTuner seconds" ],
       [ settingAt("logging.httpLogLevel"), "Default: errors" ],
       [ settingAt("streaming.qualityPreset"), "Default: " + DEFAULT_PRESET.name ]
     ];
 
-    assert.notEqual((5589).toLocaleString(), "5589", "precondition: the runtime groups a number at or above 1000");
+    assert.notEqual((3222).toLocaleString(), "3222", "precondition: the runtime groups a number at or above 1000");
     assert.notEqual(DEFAULT_PRESET.name, DEFAULT_PRESET.id, "precondition: the default preset's name is not its id");
 
     for(const [ setting, expected ] of cases) {
@@ -772,7 +772,7 @@ describe("the pending view of the gap", () => {
 
       initializeDataDir(dir);
 
-      assert.equal(CONFIG.server.port, 5589, "precondition: the running value is the default");
+      assert.equal(CONFIG.server.port, 3222, "precondition: the running value is the default");
 
       await saveConfiguration((config) => {
 
@@ -784,13 +784,13 @@ describe("the pending view of the gap", () => {
       const entry = pending.get("server.port");
 
       assert.deepEqual([...pending.keys()], ["server.port"], "the save leaves one setting pending");
-      assert.deepEqual(entry, { kind: "restart", path: "server.port", text: "Takes effect after mCast restarts. Running value: 5589." },
+      assert.deepEqual(entry, { kind: "restart", path: "server.port", text: "Takes effect after mTuner restarts. Running value: 3222." },
         "the marker names the running value, not the saved one");
 
       const html = generateSettingsTabContent({ envOverrides: new Map(), pending });
 
       assert.equal(slotOf(html, "server.port"), "<div class=\"form-pending\" data-pending-path=\"server.port\" data-pending-kind=\"restart\">" +
-        "Takes effect after mCast restarts. Running value: 5589.</div>", "the pending field's slot is visible and holds the marker with its kind");
+        "Takes effect after mTuner restarts. Running value: 3222.</div>", "the pending field's slot is visible and holds the marker with its kind");
       assert.equal(slotOf(html, "server.host"), "<div class=\"form-pending\" data-pending-path=\"server.host\" hidden></div>",
         "a field with nothing pending carries an empty hidden slot");
     });
@@ -822,14 +822,14 @@ describe("the pending view of the gap", () => {
 
     const pending = collectPendingSettings({
 
-      held: [{ current: 6000, path: "server.port", previous: 5589 }],
+      held: [{ current: 6000, path: "server.port", previous: 3222 }],
       live: [{ current: 20, path: "hls.maxSegments", previous: 10 }],
       nextStream: [{ current: 30, path: "streaming.frameRate", previous: 60 }]
     });
 
     assert.deepEqual([...pending.values()], [
       { kind: "unrealized", path: "hls.maxSegments", text: "Saved, but not applied yet. Running value: 10. The next save retries it." },
-      { kind: "restart", path: "server.port", text: "Takes effect after mCast restarts. Running value: 5589." },
+      { kind: "restart", path: "server.port", text: "Takes effect after mTuner restarts. Running value: 3222." },
       { kind: "unrealized", path: "streaming.frameRate", text: "Saved, but not applied yet. Running value: 60 fps. The next save retries it." }
     ]);
   });
@@ -999,7 +999,7 @@ describe("setupSettingsRoutes - validation handlers (invoked via Express stub)",
     const result = await invoke("post", "/config", { body: { streaming: { captureCodecs: "[\"xyz\"]" } } });
 
     assert.equal(result.statusCode, 400);
-    assert.equal((result.body as { errors: Record<string, string> }).errors["streaming.captureCodecs"], "Capture Codecs must hold only values mCast supports.");
+    assert.equal((result.body as { errors: Record<string, string> }).errors["streaming.captureCodecs"], "Capture Codecs must hold only values mTuner supports.");
   });
 
   test("POST /config/import - returns 400 when body is not an object", async () => {
@@ -1089,7 +1089,7 @@ describe("setupSettingsRoutes - validation handlers (invoked via Express stub)",
     assert.equal((result.body as { error: string }).error, "A settings file imports only when every setting in it is valid.\nCapture Codecs must be a list.");
   });
 
-  test("POST /config/restart-now - returns 400 with the manual-restart guard when nothing restarts mCast", async () => {
+  test("POST /config/restart-now - returns 400 with the manual-restart guard when nothing restarts mTuner", async () => {
 
     // In the unit-test process there is no service manager environment variable set, so isRunningAsService() returns false. The handler returns 400 with the
     // canonical message before it schedules anything; the service branch, which does schedule the exit, has its own row below with that exit's timer stubbed.
@@ -1101,7 +1101,7 @@ describe("setupSettingsRoutes - validation handlers (invoked via Express stub)",
 
     assert.equal(result.statusCode, 400);
     assert.equal((result.body as { success: boolean }).success, false);
-    assert.match((result.body as { error: string }).error, /nothing starts mCast again/);
+    assert.match((result.body as { error: string }).error, /nothing starts mTuner again/);
   });
 });
 

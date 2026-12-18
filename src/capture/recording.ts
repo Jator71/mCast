@@ -105,7 +105,7 @@ export interface StartTabCaptureOptions {
   readonly signal: AbortSignal;
   readonly spawnAudioEncoder: HostAudioSpawn;
 
-  // mCast: starts the host's video encoder, for a recording whose settings ask the host to encode the video. Absent, uncompressed video fails the recording.
+  // mTuner: starts the host's video encoder, for a recording whose settings ask the host to encode the video. Absent, uncompressed video fails the recording.
   readonly spawnVideoEncoder?: HostVideoSpawn;
 }
 
@@ -141,7 +141,7 @@ export async function startTabCapture(options: StartTabCaptureOptions): Promise<
       }
     }, spawn: spawnAudioEncoder });
 
-  /* mCast: the host's encoder of the recording's video where the host encodes it, idle and spawning nothing otherwise. At most a second of frames waits for its
+  /* mTuner: the host's encoder of the recording's video where the host encodes it, idle and spawning nothing otherwise. At most a second of frames waits for its
    * child, so a child that falls behind drops frames rather than piling them up in memory, while a stall of under a second (a tune elsewhere loading the CPU)
    * passes without a drop. The spawn is bound to the stream's context, so the encoder's logs carry the stream's prefix.
    */

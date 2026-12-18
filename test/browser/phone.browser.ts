@@ -1339,7 +1339,7 @@ describe("the page at a phone's width in Chrome", () => {
      * is read as such, and a table cell's code never breaks inside a run of letters. On the debug page each box stands its column's gap clear of its label.
      */
     await using row = await openRow(chrome());
-    const host = "ahostwhosenamerunspastthewidthofaphoneandthensome.test:5589";
+    const host = "ahostwhosenamerunspastthewidthofaphoneandthensome.test:3222";
 
     assert.equal((await postJson(row, "/config/channels", { channelNumber: "", channelSelector: "", guideTitle: "", hdhrEnabled: "true", key: "long-site",
       logoUrl: "", name: "Long Site", profile: "", stationId: "", tags: "", url: "https://" + LONG_SITE + "/live" })).body["success"], true,

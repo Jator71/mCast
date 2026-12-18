@@ -33,7 +33,7 @@ export function generateGuidePanel(): Markup {
 
   return html(
     "<div id=\"", GUIDE_IDS.panel, "\" class=\"guide-panel\">",
-    "<p class=\"services-intro guide-intro\">Add XMLTV guide data from any URL or file, such as your own guide tool or a guide service you use. mCast matches ",
+    "<p class=\"services-intro guide-intro\">Add XMLTV guide data from any URL or file, such as your own guide tool or a guide service you use. mTuner matches ",
     "it to your channels, merges it into one guide and links it from both playlists, so Plex, Jellyfin, Emby and Channels DVR pick it up.</p>",
 
     section("guide-address-title", html("Guide Link"), html(), html(
@@ -53,7 +53,7 @@ export function generateGuidePanel(): Markup {
       "<button type=\"button\" class=\"btn btn-secondary btn-sm\" id=\"", GUIDE_IDS.upload, "\">Upload File</button>",
       "<input type=\"file\" id=\"", GUIDE_IDS.file, "\" accept=\".xml,.gz,.xmltv,application/xml,text/xml,application/gzip\" hidden>",
       "</form><p class=\"guide-note\">Sources are read top to bottom: where two match a channel, the higher one wins. Use only guide data you are ",
-      "allowed to use; mCast does not ship or fetch any guide on its own.</p></div>")),
+      "allowed to use; mTuner does not ship or fetch any guide on its own.</p></div>")),
 
     section("guide-channels-title", html("Channel Matching"), html("<span id=\"", GUIDE_IDS.summary, "\"></span>"), html(
       "<div class=\"card guide-card\"><div class=\"guide-filter-row\"><input type=\"search\" id=\"", GUIDE_IDS.filter, "\" class=\"guide-input\" ",

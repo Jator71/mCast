@@ -1,4 +1,4 @@
-/* Copyright(C) 2026, mCast contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
+/* Copyright(C) 2026, mTuner contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
  * lgPassthrough.test.ts: Tests for serving LG Channels in passthrough mode.
  */
@@ -32,7 +32,7 @@ describe("lgPassthroughChannelId", () => {
 
 describe("buildLgRelayArgs", () => {
 
-  test("remuxes what mCast feeds it on stdin to MPEG-TS on stdout with no re-encode", () => {
+  test("remuxes what mTuner feeds it on stdin to MPEG-TS on stdout with no re-encode", () => {
 
     const args = buildLgRelayArgs();
 

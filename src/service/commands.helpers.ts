@@ -142,7 +142,7 @@ export interface ContextOverrides {
 /* Builds a ContextHarness: a synthetic ServiceContext backed by literal values and stdout/stderr capture arrays, plus the FakeGenerator instance the
  * context's getGenerator() resolves to (or null - see the ContextOverrides.generator states above). Every ContextOverrides field lets a test replace the
  * corresponding ServiceContext method or value; anything left unspecified falls back to a fixed darwin-flavored default (paths under /Users/test, port
- * 5589, launchd). The returned stdout/stderr arrays accumulate every line the handler under test writes, and definitionEnvVars every environment the
+ * 3222, launchd). The returned stdout/stderr arrays accumulate every line the handler under test writes, and definitionEnvVars every environment the
  * context's buildServiceDefinition() was given, for assertion after the call.
  */
 export function makeContextHarness(overrides: ContextOverrides = {}): ContextHarness {
@@ -181,7 +181,7 @@ export function makeContextHarness(overrides: ContextOverrides = {}): ContextHar
     // The cast widens the plain-string ContextOverrides.platform to ServiceContext's return type so tests can pass values (e.g. an unsupported platform
     // name) that fall outside the real Platform union, exercising branches the real getPlatform() could never trigger.
     getPlatform: () => (overrides.platform ?? "darwin") as ReturnType<ServiceContext["getPlatform"]>,
-    getServerPort: overrides.getServerPort ?? (async (): Promise<number> => 5589),
+    getServerPort: overrides.getServerPort ?? (async (): Promise<number> => 3222),
     getServiceFilePath: (): string => "/Users/test/Library/LaunchAgents/com.prismcast.plist",
     readInstalledService: overrides.readInstalledService ?? ((): Nullable<InstalledService> => null),
     stderr: (line: string): void => { stderr.push(line); },

@@ -1,4 +1,4 @@
-/* mCast addition (not part of PrismCast).
+/* mTuner addition (not part of PrismCast).
  *
  * rawVideo.ts: The recording worker's uncompressed video path. Where the host encodes the video itself, as FFmpeg on the GPU through VA-API, the worker reads the
  * tab's frames from the video track processor and sends each one uncompressed: its pixels copied out plane after plane in the frame's own format, with its size,

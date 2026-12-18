@@ -1,7 +1,7 @@
 /* Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
- * guide.ts: mCast's guide data: the XMLTV sources a person adds by URL or upload, their scheduled refresh, each channel's guide match, and the one merged XMLTV
- * guide mCast serves beside its playlists.
+ * guide.ts: mTuner's guide data: the XMLTV sources a person adds by URL or upload, their scheduled refresh, each channel's guide match, and the one merged XMLTV
+ * guide mTuner serves beside its playlists.
  */
 
 import { GUIDE_REFRESH_CHOICES, GUIDE_REFRESH_DEFAULT_HOURS } from "./guide.shared.ts";
@@ -22,10 +22,10 @@ import { timeoutSignal } from "../../utils/waits/delay.ts";
 /* Each source's last download is kept, unpacked, in the guide folder as <id>.xml, and the channels it lists are held in memory for matching. The merged guide
  * is built from those files when a player asks for it and the matches or the sources have moved since the last build, and kept as epg.xml beside them, so a
  * restart serves the last guide at once. Matching reads the sources in the order they are listed: a person's pick for a channel wins, then the first source
- * whose channel matches the mCast channel's key, Gracenote station id or name.
+ * whose channel matches the mTuner channel's key, Gracenote station id or name.
  */
 
-// The largest guide file mCast downloads or takes as an upload, in bytes.
+// The largest guide file mTuner downloads or takes as an upload, in bytes.
 export const GUIDE_MAX_BYTES = 300 * 1024 * 1024;
 
 // How long a download may take, in milliseconds.
@@ -126,7 +126,7 @@ function sourceFilePath(id: string): string {
   return path.join(getGuideDirectory(), id + ".xml");
 }
 
-// Writes the settings to disk. A write that fails is logged and absorbed: the change holds until mCast restarts.
+// Writes the settings to disk. A write that fails is logged and absorbed: the change holds until mTuner restarts.
 async function save(): Promise<void> {
 
   if(!loaded) {
@@ -251,7 +251,7 @@ async function download(url: string): Promise<Uint8Array> {
 
   try {
 
-    const response = await fetch(url, { headers: { "User-Agent": "mCast guide refresh" }, signal: bound.signal });
+    const response = await fetch(url, { headers: { "User-Agent": "mTuner guide refresh" }, signal: bound.signal });
 
     if(!response.ok) {
 
@@ -459,7 +459,7 @@ export async function moveSource(id: string, direction: -1 | 1): Promise<boolean
 
 /**
  * Sets a channel's guide pick: automatic, none, or one guide channel.
- * @param key - The mCast channel's key.
+ * @param key - The mTuner channel's key.
  * @param mapping - The pick, or null for automatic.
  */
 export async function setGuideMapping(key: string, mapping: Nullable<GuideMapping>): Promise<void> {
@@ -598,7 +598,7 @@ export function getGuideState(): GuideState {
 }
 
 /**
- * Builds the merged guide's text: a channel element for each mCast channel with a guide, named by its key with its own name first, then the programmes of the
+ * Builds the merged guide's text: a channel element for each mTuner channel with a guide, named by its key with its own name first, then the programmes of the
  * guide channel it matches.
  * @param rows - How each channel resolves.
  * @param readSource - Reads a source's cached XMLTV text.
@@ -609,7 +609,7 @@ export async function buildMergedGuide(rows: readonly GuideChannelRow[], readSou
 
   const channels = getAllChannels();
   const head = [ "<?xml version=\"1.0\" encoding=\"UTF-8\"?>", "<!DOCTYPE tv SYSTEM \"xmltv.dtd\">",
-    "<tv generator-info-name=\"mCast\" generator-info-url=\"https://github.com/Jator71/mCast\">" ];
+    "<tv generator-info-name=\"mTuner\" generator-info-url=\"https://github.com/Jator71/mTuner\">" ];
   const body: string[] = [];
   const bySource = new Map<string, Map<string, string[]>>();
 

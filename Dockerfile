@@ -1,6 +1,6 @@
-# mCast Docker image (a fork of PrismCast by HJD). Published to ghcr.io/jator71/mcast on each release, or build it yourself from this folder:
-# docker pull ghcr.io/jator71/mcast:latest
-# docker build -t mcast:local .
+# mTuner Docker image (a fork of PrismCast by HJD). Published to ghcr.io/jator71/mtuner on each release, or build it yourself from this folder:
+# docker pull ghcr.io/jator71/mtuner:latest
+# docker build -t mtuner:local .
 FROM lscr.io/linuxserver/xvfb:debiantrixie AS xvfb
 
 FROM debian:trixie-slim
@@ -77,7 +77,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && apt-get install -y nodejs \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Google Chrome. Chromium is not supported - mCast (like PrismCast) requires Google Chrome for its capture extension.
+# Install Google Chrome. Chromium is not supported - mTuner (like PrismCast) requires Google Chrome for its capture extension.
 RUN wget -q -O /tmp/google-chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
     && apt-get update \
     && apt-get install -y /tmp/google-chrome.deb \
@@ -105,15 +105,15 @@ RUN sed -i 's/^Components: main$/Components: main contrib non-free non-free-firm
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-# mCast is not published to npm: build this source tree and install the packed result globally.
-COPY . /tmp/mcast-src
-RUN cd /tmp/mcast-src \
+# mTuner is not published to npm: build this source tree and install the packed result globally.
+COPY . /tmp/mtuner-src
+RUN cd /tmp/mtuner-src \
     && npm ci --ignore-scripts --no-audit --no-fund \
     && npm run build \
     && npm pack --pack-destination /tmp \
-    && npm install -g --no-audit --no-fund /tmp/mcast-*.tgz \
+    && npm install -g --no-audit --no-fund /tmp/mtuner-*.tgz \
     && cd / \
-    && rm -rf /tmp/mcast-src /tmp/mcast-*.tgz /root/.npm
+    && rm -rf /tmp/mtuner-src /tmp/mtuner-*.tgz /root/.npm
 
 # Install the Chrome wrapper that passes --no-sandbox for container environments and enables Intel VA-API hardware video encoding.
 COPY docker/chrome-no-sandbox.sh /usr/local/bin/chrome-no-sandbox
@@ -144,17 +144,17 @@ ENV DISABLE_DRI3=false
 # Custom directories are supported via PRISMCAST_DATA_DIR, PRISMCAST_CHROME_DATA_DIR, and PRISMCAST_LOG_FILE environment variables.
 
 # Expose the TCP ports the container serves.
-# 5589 - mCast web UI and streaming (HLS and MPEG-TS).
+# 3222 - mTuner web UI and streaming (HLS and MPEG-TS).
 # 5900 - VNC server for direct VNC client access.
 # 6080 - noVNC web interface for browser-based Chrome access.
 # 5004 - HDHomeRun emulation.
 # HDHomeRun LAN discovery additionally binds UDP 65001. It is intentionally not EXPOSEd because the broadcast-based discovery does not traverse Docker's bridge
 # NAT... clients that rely on auto-discovery (Plex, Channels DVR) need host networking for that path to work.
-EXPOSE 5589 5900 6080 5004
+EXPOSE 3222 5900 6080 5004
 
-# Health check verifies that the mCast web server is responding.
+# Health check verifies that the mTuner web server is responding.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s \
-    CMD wget -q --spider http://localhost:5589/health || exit 1
+    CMD wget -q --spider http://localhost:3222/health || exit 1
 
-# Use the entrypoint script to start Xvfb, x11vnc, noVNC, and mCast.
+# Use the entrypoint script to start Xvfb, x11vnc, noVNC, and mTuner.
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]

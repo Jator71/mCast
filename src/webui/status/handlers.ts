@@ -736,7 +736,7 @@ function renderStreamsTable(ctx: HandlerContext): void {
 
   const entries = Object.entries(ctx.state.streamData);
 
-  // mCast: the count of the dedicated-screen tuners the streams hold, beside the playing count, against the pool's live size.
+  // mTuner: the count of the dedicated-screen tuners the streams hold, beside the playing count, against the pool's live size.
   const tunerTotal = readTunerTotal(ctx);
 
   renderTunersPlace(ctx);
@@ -783,14 +783,14 @@ function renderStreamsTable(ctx: HandlerContext): void {
       nativeBadge = html(" ", generateBadge("Native", { title: "Native HLS", variant: "flag" }));
     } else {
 
-      // mCast: every captured stream names where its video is encoded, the GPU in hardware or the CPU in software, so a CPU encode is as plain as a GPU one.
+      // mTuner: every captured stream names where its video is encoded, the GPU in hardware or the CPU in software, so a CPU encode is as plain as a GPU one.
       nativeBadge = html(" ", renderEncoderPill(s.captureCodec ?? null, s.hardwareAccelerated));
     }
 
     // A channel stream shows the source it plays from as a capsule naming that source after its name and the badge of how it plays, in the channel's cell, as
     // Recently tuned names a tune's service, the "via" words its hover title, and names beneath its channel the source it switched from mid-stream, or else the source it fell back from
     // when the first it tried failed. That line can outrun the cell, so its title carries the whole sentence. A stream opened by URL tried no source, so it shows
-    // its site's name in the same capsule, but only when the site's entry declares an icon, the mark of a site mCast knows.
+    // its site's name in the same capsule, but only when the site's entry declares an icon, the mark of a site mTuner knows.
     const played = findPlayedSource(s);
     const fallbackText = streamFallbackText(s);
     const siteLabel = streamSiteText(s);
@@ -800,7 +800,7 @@ function renderStreamsTable(ctx: HandlerContext): void {
     const fallbackLine = fallbackText ? html("<div class=\"stream-fallback\" title=\"", escapeHtml(fallbackText), "\">", escapeHtml(fallbackText), "</div>") : "";
 
     // The show, the running time and the clients each stand in a cell of their own, so a phone's width wraps them onto a line under the channel's name.
-    // mCast: a captured stream names where its page plays, a dedicated-screen tuner of its own or the shared window. A native stream captures no page.
+    // mTuner: a captured stream names where its page plays, a dedicated-screen tuner of its own or the shared window. A native stream captures no page.
     const tunerPill = (s.streamingMode === "capture") ? html(" ", renderTunerPill(s.tuner ?? null, tunerTotal)) : "";
 
     markup.push(html("<td class=\"stream-info\">", channelDisplay, nativeBadge, tunerPill, sourceIcon, fallbackLine, "</td>"));
@@ -1153,7 +1153,7 @@ function handleStreamHealthChanged(data: StreamView, ctx: HandlerContext): void 
   schedulePopoverRender(ctx);
 }
 
-// mCast: the pool's size, from the latest system status, or from the page's render before one arrives.
+// mTuner: the pool's size, from the latest system status, or from the page's render before one arrives.
 function readTunerTotal(ctx: HandlerContext): number {
 
   const live = ctx.state.systemData?.streams.tuners;
@@ -1166,7 +1166,7 @@ function readTunerTotal(ctx: HandlerContext): number {
   return Number(ctx.document.getElementById(TUNERS_PLACE)?.getAttribute(TUNERS_TOTAL_ATTRIBUTE) ?? 0) || 0;
 }
 
-// mCast: writes the tuner count beside Current Streams' playing count.
+// mTuner: writes the tuner count beside Current Streams' playing count.
 function renderTunersPlace(ctx: HandlerContext): void {
 
   const tunersPlace = ctx.document.getElementById(TUNERS_PLACE);

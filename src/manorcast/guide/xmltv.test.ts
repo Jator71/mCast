@@ -91,7 +91,7 @@ describe("local network affiliates", () => {
 
 describe("programme extraction", () => {
 
-  test("copies a mapped channel's programmes under each mCast key, dropping ended ones", () => {
+  test("copies a mapped channel's programmes under each mTuner key, dropping ended ones", () => {
 
     const programmes = extractProgrammes(SAMPLE, new Map([[ "ESPN.us", [ "espn", "espn-backup" ] ]]), Date.UTC(2026, 11, 14, 12));
 

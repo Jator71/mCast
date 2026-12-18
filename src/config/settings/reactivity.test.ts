@@ -46,7 +46,7 @@ describe("computeConfigDiff", () => {
 
   test("returns no changes for deeply-equal snapshots", () => {
 
-    const snapshot = { hdhr: { enabled: true, port: 5004 }, server: { host: "0.0.0.0", port: 5589 } };
+    const snapshot = { hdhr: { enabled: true, port: 5004 }, server: { host: "0.0.0.0", port: 3222 } };
 
     // structuredClone guarantees a separate identity so any false positive in reference comparison would surface.
     assert.deepEqual(computeConfigDiff(snapshot, structuredClone(snapshot)), []);
@@ -393,7 +393,7 @@ describe("applyConfigChanges", () => {
       return [];
     });
 
-    const held = { current: 6000, path: "server.port", previous: 5589 };
+    const held = { current: 6000, path: "server.port", previous: 3222 };
     const result = await applyConfigChanges({ held: [held], live: [], nextStream: [] }, NEXT);
 
     assert.deepEqual(received, [], "the handler was not called");

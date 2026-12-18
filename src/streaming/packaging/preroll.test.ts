@@ -213,7 +213,7 @@ describe("buildPrerollEntries", () => {
     // Boundary: the loop condition is `i < options.prerollSegmentCount`, so equal start and end produces zero iterations.
     const entries = buildPrerollEntries({
 
-      baseUrl: "http://example.test:5589",
+      baseUrl: "http://example.test:3222",
       prerollSegmentCount: 5,
       startIndex: 5,
       variant: H264_KEY
@@ -227,29 +227,29 @@ describe("buildPrerollEntries", () => {
     // With no variant generated, getPrerollSegmentDuration returns the 2-second fallback; we lock the URL construction here.
     const entries = buildPrerollEntries({
 
-      baseUrl: "http://example.test:5589",
+      baseUrl: "http://example.test:3222",
       prerollSegmentCount: 4,
       startIndex: 1,
       variant: H264_KEY
     });
 
     assert.equal(entries.length, 3, "entries from index 1, 2, 3");
-    assert.equal(entries[0]?.url, "http://example.test:5589/preroll/h264/1280x720/2/3.2/1/segment1.m4s");
-    assert.equal(entries[1]?.url, "http://example.test:5589/preroll/h264/1280x720/2/3.2/1/segment2.m4s");
-    assert.equal(entries[2]?.url, "http://example.test:5589/preroll/h264/1280x720/2/3.2/1/segment3.m4s");
+    assert.equal(entries[0]?.url, "http://example.test:3222/preroll/h264/1280x720/2/3.2/1/segment1.m4s");
+    assert.equal(entries[1]?.url, "http://example.test:3222/preroll/h264/1280x720/2/3.2/1/segment2.m4s");
+    assert.equal(entries[2]?.url, "http://example.test:3222/preroll/h264/1280x720/2/3.2/1/segment3.m4s");
   });
 
   test("uses the variant's codec, surface, cadence, level and pass in the URL path", () => {
 
     const entries = buildPrerollEntries({
 
-      baseUrl: "http://example.test:5589",
+      baseUrl: "http://example.test:3222",
       prerollSegmentCount: 1,
       startIndex: 0,
       variant: HEVC_KEY
     });
 
-    assert.equal(entries[0]?.url, "http://example.test:5589/preroll/hevc/1920x1080/2/4.1/1/segment0.m4s");
+    assert.equal(entries[0]?.url, "http://example.test:3222/preroll/hevc/1920x1080/2/4.1/1/segment0.m4s");
   });
 
   test("each entry carries the segment duration from the cache (or 2s fallback)", () => {
@@ -257,7 +257,7 @@ describe("buildPrerollEntries", () => {
     // With no variant cached, every entry gets the 2s fallback. Locks that buildPrerollEntries does not invent a duration.
     const entries = buildPrerollEntries({
 
-      baseUrl: "http://example.test:5589",
+      baseUrl: "http://example.test:3222",
       prerollSegmentCount: 3,
       startIndex: 0,
       variant: H264_KEY
@@ -363,7 +363,7 @@ describe("generatePrerollPlaylist", () => {
      * spawning FFmpeg, which belongs to integration coverage rather than this unit suite. The early-return path is the one observable surface the unit tier
      * can assert without that subprocess.
      */
-    const playlist = generatePrerollPlaylist({ baseUrl: "http://example.test:5589", now: BASE_TIME_MS, prerollStartTime: BASE_TIME_MS, resumePosition: null,
+    const playlist = generatePrerollPlaylist({ baseUrl: "http://example.test:3222", now: BASE_TIME_MS, prerollStartTime: BASE_TIME_MS, resumePosition: null,
       variant: H264_KEY });
 
     assert.equal(playlist, "", "no variant -> empty playlist string");
@@ -372,7 +372,7 @@ describe("generatePrerollPlaylist", () => {
   test("returns an empty string for the alternate codec when neither variant is generated", () => {
 
     // Companion to the previous test: the alternate codec takes the same early return when no variant has been generated.
-    const playlist = generatePrerollPlaylist({ baseUrl: "http://example.test:5589", now: BASE_TIME_MS, prerollStartTime: BASE_TIME_MS, resumePosition: null,
+    const playlist = generatePrerollPlaylist({ baseUrl: "http://example.test:3222", now: BASE_TIME_MS, prerollStartTime: BASE_TIME_MS, resumePosition: null,
       variant: HEVC_KEY });
 
     assert.equal(playlist, "", "hevc without a variant also returns the empty string");

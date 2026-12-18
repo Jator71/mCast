@@ -31,7 +31,7 @@ describe("guide resolution", () => {
 
     assert.equal(getGuidedChannelKeys().size, 0);
 
-    const playlist = generatePlaylistContent("http://host:5589");
+    const playlist = generatePlaylistContent("http://host:3222");
 
     assert.ok(playlist.startsWith("#EXTM3U\n"));
     assert.ok(!playlist.includes("tvg-id="));
@@ -46,9 +46,9 @@ describe("guide resolution", () => {
     assert.equal(row?.mode, "auto");
     assert.equal(row.match?.id, "guide-one");
 
-    const playlist = generatePlaylistContent("http://host:5589", { kind: "mpegts" });
+    const playlist = generatePlaylistContent("http://host:3222", { kind: "mpegts" });
 
-    assert.ok(playlist.startsWith("#EXTM3U url-tvg=\"http://host:5589/epg.xml\" x-tvg-url=\"http://host:5589/epg.xml\""));
+    assert.ok(playlist.startsWith("#EXTM3U url-tvg=\"http://host:3222/epg.xml\" x-tvg-url=\"http://host:3222/epg.xml\""));
     assert.ok(playlist.includes("tvg-id=\"" + FIRST_KEY + "\""));
   });
 
@@ -72,7 +72,7 @@ describe("guide resolution", () => {
     assert.equal(row.match?.id, "other");
   });
 
-  test("the merged guide lists the channel under its mCast key with the guide channel's programmes", async () => {
+  test("the merged guide lists the channel under its mTuner key with the guide channel's programmes", async () => {
 
     setGuideStateForTesting({ catalogs: { [SOURCE.id]: [{ displayNames: [FIRST_NAME], icon: "http://x/logo.png", id: "guide-one" }] }, sources: [SOURCE] });
 

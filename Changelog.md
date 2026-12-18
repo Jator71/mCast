@@ -2,8 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
-mCast (called ManorCast before 0.2.4) is numbered on its own, by generation: 0.1 was the private fork of PrismCast 1.14, and 0.2 is this public fork of PrismCast 2.0.1. The 1.x and 2.x
-entries below the mCast and ManorCast ones are HJD's, for the PrismCast releases mCast is built on.
+mTuner (called mCast from 0.2.4 to 0.3.8, and ManorCast before that) is numbered on its own, by generation: 0.1 was the private fork of PrismCast 1.14, and 0.2 is this public fork of PrismCast 2.0.1. The 1.x and 2.x
+entries below the mTuner, mCast and ManorCast ones are HJD's, for the PrismCast releases mTuner is built on.
+
+## 0.3.9 (2026-12-18)
+  * **Behavior change: mCast is now mTuner, and its web interface and playlists moved from port 5589 to 3222.** HDHomeRun (5004), noVNC (6080) and VNC (5900) keep their ports. Point your players at `http://<your-server>:3222/playlist` (HLS) or `/playlist/mpegts` (MPEG-TS), and change the port lines and `PORT` in your stack or compose file, or keep `PORT=5589` to stay on the old port.
+  * Change: the repository is `github.com/Jator71/mTuner` and the Docker image is `ghcr.io/jator71/mtuner`. The old `ghcr.io/jator71/mcast` image gets no further updates. The compose and Portainer service and container are named `mtuner`, and the Portainer stack keeps its data in `/opt/docker/mtuner/data`.
+  * Change: the CLI command is `mtuner`. The `mcast` and `manorcast` commands still work.
+  * Change: new mTuner wordmark: the same TV icon, with "mTuner" in place of "mCast" (the "m" in white and "Tuner" in yellow). `branding/` holds `mtuner-icon*` and `mtuner-wordmark*`.
+  * Unchanged, so existing data carries over: the data folder (`~/.manorcast`, `/root/.manorcast` in the container), the `manorcast-data` volume and the `MANORCAST_*` environment variables.
 
 ## 0.3.8 (2026-12-18)
   * Fix: the LG Channels passthrough MPEG-TS link (`/stream/<channel>`, used by HDHomeRun clients and the MPEG-TS playlist) played nothing. FFmpeg's own HLS reader refused LG's streams ("Invalid data found when processing input"). mCast now downloads LG's playlist and segments itself and hands them to FFmpeg, which only remuxes them to MPEG-TS.

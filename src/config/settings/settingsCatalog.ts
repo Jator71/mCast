@@ -127,8 +127,8 @@ export const CONFIG_METADATA: Record<string, SettingMetadata[]> = {
     },
     {
 
-      description: "Maximum wait after Chrome launches for mCast's capture extension to connect: its worker starting, its recording document opening, " +
-        "and that document's hello reaching mCast. The launch proceeds as soon as the extension connects. Increase it if mCast cannot start " +
+      description: "Maximum wait after Chrome launches for mTuner's capture extension to connect: its worker starting, its recording document opening, " +
+        "and that document's hello reaching mTuner. The launch proceeds as soon as the extension connects. Increase it if mTuner cannot start " +
         "Chrome on a heavily loaded machine.",
       displayDivisor: 1000,
       displayUnit: "seconds",
@@ -146,7 +146,7 @@ export const CONFIG_METADATA: Record<string, SettingMetadata[]> = {
   channelsDvr: [
     {
 
-      description: "TCP port for the user's Channels DVR API. mCast polls Channels DVR over HTTP for show-info, device-mapping discovery, and pretune " +
+      description: "TCP port for the user's Channels DVR API. mTuner polls Channels DVR over HTTP for show-info, device-mapping discovery, and pretune " +
         "scheduling. The default is the canonical Channels DVR port. Override only when the user has changed the DVR's listen port from its default.",
       envVar: "CHANNELS_DVR_PORT",
       label: "Channels DVR Port",
@@ -161,8 +161,8 @@ export const CONFIG_METADATA: Record<string, SettingMetadata[]> = {
   hdhr: [
     {
 
-      description: "Enable HDHomeRun emulation. When enabled, mCast runs a second HTTP server that emulates an HDHomeRun tuner so Plex can use mCast " +
-        "as a live TV source. With LAN discovery also enabled (below) Plex auto-detects mCast on the network; otherwise enter the address manually in " +
+      description: "Enable HDHomeRun emulation. When enabled, mTuner runs a second HTTP server that emulates an HDHomeRun tuner so Plex can use mTuner " +
+        "as a live TV source. With LAN discovery also enabled (below) Plex auto-detects mTuner on the network; otherwise enter the address manually in " +
         "the form IP:port (e.g., 192.168.1.100:5004) via Plex's DVR setup screen.",
       envVar: "HDHR_ENABLED",
       label: "Enable HDHomeRun Emulation",
@@ -173,9 +173,9 @@ export const CONFIG_METADATA: Record<string, SettingMetadata[]> = {
     {
 
       dependsOn: "hdhr.enabled",
-      description: "Enable LAN discovery. When on, mCast responds to HDHomeRun discovery broadcasts on UDP port 65001 so Plex finds mCast on the " +
+      description: "Enable LAN discovery. When on, mTuner responds to HDHomeRun discovery broadcasts on UDP port 65001 so Plex finds mTuner on the " +
         "local network automatically. Channels DVR also auto-discovers but its discovery flow assumes the standard HDHomeRun port 80, which most " +
-        "installations cannot bind - Channels DVR users should add mCast manually as a Custom Channels source instead of relying on auto-discovery. " +
+        "installations cannot bind - Channels DVR users should add mTuner manually as a Custom Channels source instead of relying on auto-discovery. " +
         "Disable LAN discovery entirely in multi-tenant environments or when another real HDHomeRun device is present on the same network.",
       envVar: "HDHR_DISCOVERY_ENABLED",
       label: "Enable LAN Discovery",
@@ -200,7 +200,7 @@ export const CONFIG_METADATA: Record<string, SettingMetadata[]> = {
     {
 
       dependsOn: "hdhr.enabled",
-      description: "Display name shown in clients for this tuner. Helps identify mCast when you have multiple HDHomeRun devices.",
+      description: "Display name shown in clients for this tuner. Helps identify mTuner when you have multiple HDHomeRun devices.",
       envVar: "HDHR_FRIENDLY_NAME",
       label: "Tuner Name",
       path: "hdhr.friendlyName",
@@ -620,7 +620,7 @@ export const CONFIG_METADATA: Record<string, SettingMetadata[]> = {
     },
     {
 
-      description: "The maximum resolution for captures. A capture matches what its channel delivers, up to this preset. A channel mCast hasn't seen yet " +
+      description: "The maximum resolution for captures. A capture matches what its channel delivers, up to this preset. A channel mTuner hasn't seen yet " +
         "captures at the preset, as does every channel when Always Capture at Preset is on. Bitrate and frame rate can be customized separately.",
       envVar: "QUALITY_PRESET",
       label: "Quality Preset",
@@ -631,7 +631,7 @@ export const CONFIG_METADATA: Record<string, SettingMetadata[]> = {
     },
     {
 
-      description: "Capture every channel at the quality preset's resolution. When this is off, mCast matches each capture to the resolution the channel " +
+      description: "Capture every channel at the quality preset's resolution. When this is off, mTuner matches each capture to the resolution the channel " +
         "delivers, up to the preset, so a 720p channel is captured at 720p instead of being upscaled.",
       envVar: "CAPTURE_AT_PRESET",
       label: "Always Capture at Preset",

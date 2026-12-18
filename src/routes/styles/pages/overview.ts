@@ -50,7 +50,7 @@ export function generateOverviewStyles(): string {
     ".overview-head h2 { display: inline-block; padding: 1px 10px; border-right: 3px solid var(--dashboard-bracket); " +
       "border-left: 3px solid var(--dashboard-bracket); border-radius: 8px; font-size: 20px; font-weight: 700; line-height: 1.25; }",
     ".overview-head { align-items: center; }",
-    // mCast: the Dashboard has no status line, so the first row of cards starts near the top, and a Hide's focus lands on its first heading without a ring.
+    // mTuner: the Dashboard has no status line, so the first row of cards starts near the top, and a Hide's focus lands on its first heading without a ring.
     "#overview-streams-title:focus { outline: none; }",
     ".overview-grid > .overview-column > .overview-section:first-child > .overview-head { margin-top: 8px; }",
     ".overview-head > :not(h2) { margin-left: auto; color: var(--text-secondary); font-size: var(--type-control); }",
@@ -229,7 +229,7 @@ export function generateOverviewStyles(): string {
       "font-size: 0.6875rem; font-weight: 600; line-height: 1.5; vertical-align: middle; white-space: nowrap; }",
     ...SOURCE_COLORS.map((name) => ".source-" + name + " { color: var(--source-" + name + "); }"),
 
-    // mCast: a captured stream's tuner capsule, in the secondary text so it sits quieter than the colored source capsule beside it.
+    // mTuner: a captured stream's tuner capsule, in the secondary text so it sits quieter than the colored source capsule beside it.
     ".tuner-pill { margin-left: 4px; color: var(--text-secondary); }",
     ".encoder-pill { margin-left: 4px; }",
     ".encoder-gpu { color: var(--source-green); }",

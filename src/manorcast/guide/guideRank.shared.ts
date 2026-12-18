@@ -1,6 +1,6 @@
 /* Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
- * guideRank.shared.ts: The order the Guide subtab's manual picker offers guide channels in for one mCast channel: its current match, then the likely matches
+ * guideRank.shared.ts: The order the Guide subtab's manual picker offers guide channels in for one mTuner channel: its current match, then the likely matches
  * by how closely their names fit, then every other guide channel A to Z.
  */
 
@@ -59,10 +59,10 @@ function abbreviates(callSign: string, words: readonly string[]): boolean {
 }
 
 /**
- * Scores how likely a guide channel is to be an mCast channel's guide: an id or name equal to the channel's key or name scores highest, a name that holds
+ * Scores how likely a guide channel is to be an mTuner channel's guide: an id or name equal to the channel's key or name scores highest, a name that holds
  * the other's whole name next, then a call sign that abbreviates the name (a longer one first), then each word of three or more letters the two share. Zero means not
  * likely. The containment check reads the channel's whole name, noise words included, so Travel Channel does not take Travel Escapes as likely.
- * @param channel - The mCast channel's key and name.
+ * @param channel - The mTuner channel's key and name.
  * @param channel.key - The key.
  * @param channel.name - The name.
  * @param option - The guide channel.
@@ -112,9 +112,9 @@ export function compareGuideOptions(a: GuideChannelOption, b: GuideChannelOption
 }
 
 /**
- * Orders the guide channels for one mCast channel's picker: the channel's current match first, then the likely matches from most to least likely, then every
+ * Orders the guide channels for one mTuner channel's picker: the channel's current match first, then the likely matches from most to least likely, then every
  * other guide channel A to Z.
- * @param channel - The mCast channel's key, name and current match.
+ * @param channel - The mTuner channel's key, name and current match.
  * @param channel.key - The key.
  * @param channel.match - The guide channel it takes its guide from now, or null.
  * @param channel.name - The name.

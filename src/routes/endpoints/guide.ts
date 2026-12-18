@@ -1,6 +1,6 @@
 /* Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
- * guide.ts: mCast's guide routes: the merged XMLTV guide players fetch, and the Guide subtab's sources, refresh interval and per-channel picks.
+ * guide.ts: mTuner's guide routes: the merged XMLTV guide players fetch, and the Guide subtab's sources, refresh interval and per-channel picks.
  */
 
 import type { Express, Request, Response } from "express";

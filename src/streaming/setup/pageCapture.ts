@@ -83,7 +83,7 @@ export interface CreatePageWithCaptureOptions {
 
   // The bitrate mode the stream asks its captures for, the one its registry entry carries, so every capture a stream establishes, its tab replacements included,
   // asks for the mode the stream started with.
-  // mCast: the key of the channel the stream plays, which decides whether it captures on a dedicated-screen tuner. Omitted for an ad-hoc URL, which is Auto.
+  // mTuner: the key of the channel the stream plays, which decides whether it captures on a dedicated-screen tuner. Omitted for an ad-hoc URL, which is Auto.
   readonly channelKey?: Nullable<string>;
 
   bitrateMode: VideoBitrateMode;
@@ -224,7 +224,7 @@ export interface CreatePageWithCaptureDeps {
   readonly installStreamPageLogging: typeof installStreamPageLogging;
   readonly openSharedWindowTab: typeof openSharedWindowTab;
 
-  // mCast: the dedicated-screen tuner pool a stream's page is opened in when it is on and has a free tuner. See src/manorcast/tuners.ts.
+  // mTuner: the dedicated-screen tuner pool a stream's page is opened in when it is on and has a free tuner. See src/manorcast/tuners.ts.
   readonly openTunerPage: typeof openTunerPage;
   readonly reaffirmCaptureSurface: typeof reaffirmCaptureSurface;
   readonly startOverlayHandling: typeof startOverlayHandling;
@@ -341,7 +341,7 @@ async function establishPageWithCapture(options: CreatePageWithCaptureOptions, d
 
   options.signal.throwIfAborted();
 
-  // mCast: a dedicated-screen tuner when the pool is on and one is free, and PrismCast's shared window otherwise.
+  // mTuner: a dedicated-screen tuner when the pool is on and one is free, and PrismCast's shared window otherwise.
   const page = (await deps.openTunerPage(settings.qualityPreset, options.channelKey ?? null)) ??
     await deps.openSharedWindowTab(browser, { deps: SHARED_WINDOW_TOPOLOGY });
 
@@ -394,7 +394,7 @@ async function establishPageWithCapture(options: CreatePageWithCaptureOptions, d
       shedBoundFrames: shedBoundFramesFor(settings.frameRate),
       videoBitsPerSecond: settings.videoBitsPerSecond,
 
-      // mCast: MANORCAST_VIDEO_ENCODER=vaapi (or x264) has the host encode the video, from the tab's frames sent uncompressed.
+      // mTuner: MANORCAST_VIDEO_ENCODER=vaapi (or x264) has the host encode the video, from the tab's frames sent uncompressed.
       ...hostVideoSetting(readVideoEncoderChoice()),
 
       /* The dimension bounds hold the track to exactly the surface emulateCaptureSurface declared on this page, the one the stream carries, so the encoder is
@@ -529,7 +529,7 @@ async function establishPageWithCapture(options: CreatePageWithCaptureOptions, d
         throw error;
       }
 
-      LOG.info("Chrome refused to start the tab capture, and mCast's capture check %s, so the capture is retried once.",
+      LOG.info("Chrome refused to start the tab capture, and mTuner's capture check %s, so the capture is retried once.",
         (verdict.kind === "captured") ? "passed" : "failed");
 
       return await establishPageWithCapture({ ...options, _refusalRetried: true }, deps, answered);

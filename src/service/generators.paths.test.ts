@@ -79,7 +79,7 @@ const FAKE_PLIST = [
 
 const FAKE_UNIT = [
   "[Unit]",
-  "Description=mCast Streaming Server",
+  "Description=mTuner Streaming Server",
   "[Service]",
   "Type=simple",
   "ExecStart=/usr/bin/node /opt/prismcast/dist/index.js",
@@ -88,7 +88,7 @@ const FAKE_UNIT = [
 ].join("\n");
 
 const FAKE_LAUNCHER = [
-  "\u{FEFF}# mCast service launcher.",
+  "\u{FEFF}# mTuner service launcher.",
   "# node: C:\\Program Files\\nodejs\\node.exe",
   "# entry: C:\\Users\\test\\AppData\\Roaming\\npm\\node_modules\\prismcast\\dist\\index.js",
   "",
@@ -138,7 +138,7 @@ describe("readInstalledService happy paths (per platform)", () => {
 
     const quotedUnit = [
       "[Unit]",
-      "Description=mCast Streaming Server",
+      "Description=mTuner Streaming Server",
       "[Service]",
       "ExecStart=\"/opt/My Apps/node\" \"/opt/prismcast/dist/index.js\"",
       "Restart=always"
@@ -367,7 +367,7 @@ describe("readInstalledService - with injected IO", () => {
     const installPath = "/Users/test/.config/systemd/user/prismcast.service";
     const unit = [
       "[Unit]",
-      "Description=mCast",
+      "Description=mTuner",
       "[Service]",
       "ExecStart=/usr/local/bin/node /usr/local/lib/prismcast/dist/index.js",
       "Restart=always"
@@ -392,9 +392,9 @@ describe("readInstalledService - with injected IO", () => {
 
   test("parses the Windows launcher's '# node:' and '# entry:' metadata comments and its $env: assignment", () => {
 
-    const launcherPath = "C:\\ProgramData\\mCast\\prismcast-service.ps1";
+    const launcherPath = "C:\\ProgramData\\mTuner\\prismcast-service.ps1";
     const launcher = [
-      "# mCast service launcher.",
+      "# mTuner service launcher.",
       "# node: C:\\Program Files\\nodejs\\node.exe",
       "# entry: C:\\Users\\test\\AppData\\Roaming\\npm\\node_modules\\prismcast\\dist\\index.js",
       "$env:PRISMCAST_SERVICE = '1'",
@@ -437,7 +437,7 @@ const ENVIRONMENT_CORPUS: Readonly<Record<string, string>> = {
   LESS_THAN: "a < b",
   LT_ENTITY_TEXT: "&lt;",
   PATH: "/opt/homebrew/bin:/usr/bin:/bin",
-  PORT: "5589"
+  PORT: "3222"
 };
 
 const QUOTED_CORPUS: Readonly<Record<string, string>> = { ...ENVIRONMENT_CORPUS, DOUBLE_QUOTE: "say \"hi\"" };

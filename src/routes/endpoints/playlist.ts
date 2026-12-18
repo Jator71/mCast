@@ -25,7 +25,7 @@ import { tagsMatch } from "../../config/channels/tags.ts";
  * their stream URLs dynamically constructed from the request host header so the playlist works regardless of how the server is accessed.
  */
 
-// The MPEG-TS playlist route mCast adds beside /playlist.
+// The MPEG-TS playlist route mTuner adds beside /playlist.
 export const MPEGTS_PLAYLIST_PATH = "/playlist/mpegts";
 
 // Include/Exclude Filter.
@@ -103,7 +103,7 @@ function parseIncludeExcludeFilter(param: string, entityName: string, knownValue
  */
 function parseServiceFilter(param: string): { error: string; validTags: string[] } | { filter: IncludeExcludeFilter } {
 
-  return parseIncludeExcludeFilter(param, "service tag", getAllServiceTags().map((p) => p.tag), "Each service in the playlist URL must be one mCast offers.");
+  return parseIncludeExcludeFilter(param, "service tag", getAllServiceTags().map((p) => p.tag), "Each service in the playlist URL must be one mTuner offers.");
 }
 
 /**
@@ -127,7 +127,7 @@ function parseTagFilter(param: string): { error: string; validTags: string[] } |
  * For protocol, Express's req.protocol already respects X-Forwarded-Proto when trust proxy is enabled.
  *
  * @param req - The Express request object.
- * @returns The base URL (e.g., "http://localhost:5589" or "https://myserver.example.com").
+ * @returns The base URL (e.g., "http://localhost:3222" or "https://myserver.example.com").
  */
 export function resolveBaseUrl(req: Request): string {
 
@@ -161,7 +161,7 @@ interface PlaylistOptions {
   readonly fallbackOff?: boolean;
 
   // The stream format each channel's URL points at: HLS (/hls/<key>/stream.m3u8, the default, for Channels DVR) or MPEG-TS (/stream/<key>, for IPTV clients such
-  // as Jellyfin, Dispatcharr and VLC). mCast addition.
+  // as Jellyfin, Dispatcharr and VLC). mTuner addition.
   readonly kind?: StreamPathKind;
 
   // The service filter, read against each channel's first source. In include mode only a channel whose first source matches a tag is listed, and in exclude mode
@@ -178,7 +178,7 @@ interface PlaylistOptions {
 /**
  * Generates the M3U playlist content the playlist endpoint serves. The playlist includes all configured video channels with their
  * stream URLs dynamically constructed from the provided base URL.
- * @param baseUrl - The base URL to use for stream URLs (e.g., "http://localhost:5589").
+ * @param baseUrl - The base URL to use for stream URLs (e.g., "http://localhost:3222").
  * @param options - The request's filters, sort and fallback option, each optional.
  * @returns The M3U playlist content.
  */
@@ -186,7 +186,7 @@ export function generatePlaylistContent(baseUrl: string, { direction, fallbackOf
 
   const channels = getAllChannels();
 
-  // mCast: with guide sources set, the header points players at the merged XMLTV guide and each channel with a guide carries its key as tvg-id, the channel id
+  // mTuner: with guide sources set, the header points players at the merged XMLTV guide and each channel with a guide carries its key as tvg-id, the channel id
   // the guide lists it under.
   const guided = getGuidedChannelKeys();
   const guideUrl = baseUrl + GUIDE_XMLTV_PATH;
@@ -314,7 +314,7 @@ export function setupPlaylistEndpoint(app: Express): void {
 
   // GET /playlist - Returns the M3U playlist file. Supports optional query parameters: ?service= for filtering by streaming service, ?tag= for filtering by
   // organizational tags, ?sort= for sort field override, ?direction= for sort direction override, and ?fallback=off for tuning each channel's first source alone.
-  // mCast: /playlist/mpegts serves the same playlist, with the same query parameters, pointing each channel at its MPEG-TS stream.
+  // mTuner: /playlist/mpegts serves the same playlist, with the same query parameters, pointing each channel at its MPEG-TS stream.
   app.get([ "/playlist", MPEGTS_PLAYLIST_PATH ], (req: Request, res: Response): void => {
 
     const kind: StreamPathKind = (req.path === MPEGTS_PLAYLIST_PATH) ? "mpegts" : "hls";

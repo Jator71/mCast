@@ -1,7 +1,7 @@
 # Dependencies
 node_modules/
 
-# Build output (mCast builds inside the image)
+# Build output (mTuner builds inside the image)
 dist/
 
 # Git
@@ -28,7 +28,7 @@ eslint.config.js
 .eslintrc*
 .prettierrc*
 
-# Local mCast settings
+# Local mTuner settings
 .env
 
 # Test files

@@ -1,4 +1,4 @@
-/* Copyright(C) 2026, mCast contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
+/* Copyright(C) 2026, mTuner contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
  * address.ts: LG Channels channel addresses.
  */
@@ -10,7 +10,7 @@ import type { Nullable } from "../../types/index.ts";
  *   https://lgchannels.com/?<base64 of "target=detail&chId=<channel id>&caller=linkcopy">
  *
  * but an inline script in the page's head reloads the page without the query string before the application reads it, so the link opens the default channel.
- * mCast reads the channel id out of such a link itself and hands it to the application through the sessionStorage keys the application reads on load (see
+ * mTuner reads the channel id out of such a link itself and hands it to the application through the sessionStorage keys the application reads on load (see
  * tuning.ts). This file only reads addresses, so the configuration and streaming layers can ask about an LG address without importing browser code.
  */
 
@@ -122,7 +122,7 @@ export function lgChannelIdFromUrl(url: string): Nullable<string> {
 }
 
 /**
- * Builds LG's own share link for a channel id, the form mCast recommends as a channel's address because it is what LG's "copy link" button gives a person.
+ * Builds LG's own share link for a channel id, the form mTuner recommends as a channel's address because it is what LG's "copy link" button gives a person.
  * @param chId - The channel id.
  * @returns The share link.
  */
@@ -132,7 +132,7 @@ export function lgChannelsShareLink(chId: string): string {
 }
 
 /**
- * How mCast serves LG Channels: by capturing LG's web player in Chrome (capture), or by handing the player LG's own stream, with no Chrome at all
+ * How mTuner serves LG Channels: by capturing LG's web player in Chrome (capture), or by handing the player LG's own stream, with no Chrome at all
  * (passthrough). Chosen for the whole service in Settings; a channel with Force capture on is always captured.
  */
 export type LgChannelsMode = "capture" | "passthrough";

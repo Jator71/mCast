@@ -1,17 +1,17 @@
 /* Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
- * guide.shared.ts: The wire shape of mCast's guide data: the XMLTV sources a person adds, each channel's guide pick and the state the Guide subtab renders.
+ * guide.shared.ts: The wire shape of mTuner's guide data: the XMLTV sources a person adds, each channel's guide pick and the state the Guide subtab renders.
  */
 
 import type { Nullable } from "../../types/common.shared.ts";
 
 /**
- * The path mCast serves the merged XMLTV guide at.
+ * The path mTuner serves the merged XMLTV guide at.
  */
 export const GUIDE_XMLTV_PATH = "/epg.xml";
 
 /**
- * The refresh intervals, in hours, a person can pick for the guide sources mCast downloads.
+ * The refresh intervals, in hours, a person can pick for the guide sources mTuner downloads.
  */
 export const GUIDE_REFRESH_CHOICES = [ 6, 12, 24, 48 ] as const;
 
@@ -21,7 +21,7 @@ export const GUIDE_REFRESH_CHOICES = [ 6, 12, 24, 48 ] as const;
 export const GUIDE_REFRESH_DEFAULT_HOURS = 12;
 
 /**
- * An XMLTV source: a URL mCast downloads on a schedule, or a file a person uploaded.
+ * An XMLTV source: a URL mTuner downloads on a schedule, or a file a person uploaded.
  */
 export interface GuideSource {
 
@@ -74,11 +74,11 @@ export interface GuideChannelOption {
 }
 
 /**
- * How one mCast channel's guide resolves.
+ * How one mTuner channel's guide resolves.
  */
 export interface GuideChannelRow {
 
-  // The mCast channel's key.
+  // The mTuner channel's key.
   readonly key: string;
 
   // The guide channel it takes its guide from, or null when it has none.
@@ -87,7 +87,7 @@ export interface GuideChannelRow {
   // How the match was made: automatically, by the person's pick, turned off by the person, or no match found.
   readonly mode: "auto" | "manual" | "none" | "unmatched";
 
-  // The mCast channel's display name.
+  // The mTuner channel's display name.
   readonly name: string;
 }
 

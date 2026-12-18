@@ -1,16 +1,16 @@
 {
-  "name": "mcast",
-  "displayName": "mCast",
-  "version": "0.3.8",
+  "name": "mtuner",
+  "displayName": "mTuner",
+  "version": "0.3.9",
   "description": "Browser-based live TV capture server for Channels DVR, Plex, and IPTV clients (HLS and MPEG-TS). A fork of PrismCast.",
   "author": {
     "name": "HJD",
     "url": "https://github.com/hjdhjd"
   },
-  "homepage": "https://github.com/Jator71/mCast",
+  "homepage": "https://github.com/Jator71/mTuner",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/Jator71/mCast/issues"
+    "url": "https://github.com/Jator71/mTuner/issues"
   },
   "keywords": [
     "browser-capture",
@@ -47,12 +47,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Jator71/mCast.git"
+    "url": "git+https://github.com/Jator71/mTuner.git"
   },
   "type": "module",
   "bin": {
     "manorcast": "./bin/manorcast",
-    "mcast": "./bin/mcast"
+    "mcast": "./bin/mcast",
+    "mtuner": "./bin/mtuner"
   },
   "main": "./dist/index.js",
   "scripts": {

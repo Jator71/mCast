@@ -1,4 +1,4 @@
-/* mCast addition (not part of PrismCast).
+/* mTuner addition (not part of PrismCast).
  *
  * pageTuner.ts: Which dedicated-screen tuner a stream's page was opened on, so the Dashboard can show it, and the release that hands the tuner back. A page opened
  * in the shared window is not recorded.

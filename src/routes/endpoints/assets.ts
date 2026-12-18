@@ -77,9 +77,9 @@ const WEB_MANIFEST = Buffer.from(JSON.stringify({
   "background_color": MANIFEST_COLOR,
   "display": "standalone",
   "icons": APP_ICONS.flatMap(({ file, manifest, type }) => (manifest ? [{ purpose: manifest.purpose, sizes: manifest.sizes, src: "/icons/" + file, type }] : [])),
-  "name": "mCast",
+  "name": "mTuner",
   "scope": "/",
-  "short_name": "mCast",
+  "short_name": "mTuner",
   "start_url": "/",
   "theme_color": MANIFEST_COLOR
 }));

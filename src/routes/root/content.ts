@@ -65,7 +65,7 @@ function generateBackupPanel(): Markup {
 
     // Panel description, whose links open the Help pieces on what a backup holds and on moving to a new machine.
     html("<p class=\"settings-panel-description\">Export and import settings and channel data. Help says <a href=\"", escapeHtml(helpAddress("backup-contents")),
-      "\">what a backup holds</a> and <a href=\"", escapeHtml(helpAddress("back-up-or-move")), "\">how to move mCast to a new machine</a>.</p>"),
+      "\">what a backup holds</a> and <a href=\"", escapeHtml(helpAddress("back-up-or-move")), "\">how to move mTuner to a new machine</a>.</p>"),
     "<div class=\"backup-cards\">",
 
     // Settings backup card.
@@ -128,7 +128,7 @@ export function generateChannelsTabContent(): Markup {
     // Services subtab panel. The section outlives each panel the server answers a write with, because the list control's listeners are delegated on it.
     generateTabPanel(CHANNELS_SUBTAB_BAR, "services", joinMarkup([ "<div class=\"section\">", generateServicesPanel(), "</div>" ], "\n")),
 
-    // mCast: the Guide subtab panel, its sources and channel table written by the page from the guide's state.
+    // mTuner: the Guide subtab panel, its sources and channel table written by the page from the guide's state.
     generateTabPanel(CHANNELS_SUBTAB_BAR, "guide", joinMarkup([ "<div class=\"section\">", generateGuidePanel(), "</div>" ], "\n")),
 
     // Custom Profiles subtab panel.
@@ -142,7 +142,7 @@ export function generateChannelsTabContent(): Markup {
     generateWizardModal({
 
       body: joinMarkup([
-        html("<p id=\"test-modal-status\">A Chrome window has been opened on the mCast server. Navigate to the site and verify that your profile works.</p>"),
+        html("<p id=\"test-modal-status\">A Chrome window has been opened on the mTuner server. Navigate to the site and verify that your profile works.</p>"),
         html("<button type=\"button\" class=\"btn btn-tinted\" id=\"", PROFILE_DIALOG_IDS.test.check, "\" ", actionAttribute("click", ACTIONS.checkSelectors),
           ">Check Selectors</button>"),
         html("<div id=\"", PROFILE_DIALOG_IDS.test.results, "\" hidden></div>") ], "\n"),
@@ -203,11 +203,11 @@ export function generateConfigContent(): Markup {
   lines.push(html("<div class=\"subtab-row\">"));
   lines.push(generateTabBar(CONFIG_SUBTAB_BAR));
 
-  // mCast: Restart mCast, where something starts mCast again once it exits (the service, or the Docker image's entrypoint). With streams running it asks first.
+  // mTuner: Restart mTuner, where something starts mTuner again once it exits (the service, or the Docker image's entrypoint). With streams running it asks first.
   if(canRestartItself()) {
 
     lines.push(html("<button type=\"button\" class=\"btn btn-secondary subtab-restart\" ", actionAttribute("click", ACTIONS.restartFromOverview),
-      " title=\"Restart mCast now. With streams running, it asks whether to wait for them to end.\">Restart mCast</button>"));
+      " title=\"Restart mTuner now. With streams running, it asks whether to wait for them to end.\">Restart mTuner</button>"));
   }
 
   lines.push(html("<button type=\"button\" class=\"btn btn-secondary subtab-reset\" ", actionAttribute("click", ACTIONS.resetTabToDefaults),

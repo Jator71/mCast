@@ -79,7 +79,7 @@ describe("SITE_PROFILES", () => {
 
     for(const [ name, profile ] of Object.entries(SITE_PROFILES)) {
 
-      assert.doesNotMatch((profile.description ?? "") + " " + (profile.summary ?? ""), /fullscreen|keyboard|['"]f['"] key/i, name + " says what mCast does");
+      assert.doesNotMatch((profile.description ?? "") + " " + (profile.summary ?? ""), /fullscreen|keyboard|['"]f['"] key/i, name + " says what mTuner does");
     }
   });
 

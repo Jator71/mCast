@@ -552,18 +552,18 @@ describe("displayLine (non-sentence escape hatch)", () => {
 
   test("does NOT append a terminator to a message that lacks one", () => {
 
-    // The whole point of the escape hatch: a structured row like "  Server port: 5589" must NOT become "  Server port: 5589." on the way out.
-    displayLine("  Server port: 5589");
+    // The whole point of the escape hatch: a structured row like "  Server port: 3222" must NOT become "  Server port: 3222." on the way out.
+    displayLine("  Server port: 3222");
 
-    assert.equal(captured[0]?.message, "  Server port: 5589");
+    assert.equal(captured[0]?.message, "  Server port: 3222");
   });
 
   test("does NOT touch a message that already ends with a colon (e.g. block header)", () => {
 
     // The startup block header ends with ":" to introduce the rows below. The sentence normalizer would append "." after the colon; displayLine preserves it.
-    displayLine("Starting mCast v1.10.1 with settings:");
+    displayLine("Starting mTuner v1.10.1 with settings:");
 
-    assert.equal(captured[0]?.message, "Starting mCast v1.10.1 with settings:");
+    assert.equal(captured[0]?.message, "Starting mTuner v1.10.1 with settings:");
   });
 
   test("supports util.format interpolation like LOG.info", () => {

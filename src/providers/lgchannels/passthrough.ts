@@ -1,4 +1,4 @@
-/* Copyright(C) 2026, mCast contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
+/* Copyright(C) 2026, mTuner contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
  * passthrough.ts: LG Channels passthrough: a channel id to LG's own stream address, with no Chrome.
  */
@@ -241,7 +241,7 @@ export function pickLgVariantUrl(playlist: string, baseUrl: string): Nullable<st
 
 /**
  * Rewrites every address in an HLS playlist as an absolute one, resolved against the playlist's own address: the variant and segment lines, and the URI="..."
- * attributes of tags such as #EXT-X-MEDIA, #EXT-X-KEY and #EXT-X-MAP. A playlist served from mCast's address then still points at LG's hosts.
+ * attributes of tags such as #EXT-X-MEDIA, #EXT-X-KEY and #EXT-X-MAP. A playlist served from mTuner's address then still points at LG's hosts.
  * @param playlist - The playlist's text.
  * @param baseUrl - The playlist's own address, after any redirect.
  * @returns The playlist with absolute addresses.

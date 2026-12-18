@@ -78,7 +78,7 @@ export async function handleMpegTsStream(req: Request, res: Response): Promise<v
     return;
   }
 
-  // mCast: an LG Channels channel in passthrough mode is copied from LG's own stream, with no capture.
+  // mTuner: an LG Channels channel in passthrough mode is copied from LG's own stream, with no capture.
   const lgChannelId = findLgPassthrough(channelName, req);
 
   if(lgChannelId && (await relayLgStreamAsMpegTs(channelName, lgChannelId, req, res))) {

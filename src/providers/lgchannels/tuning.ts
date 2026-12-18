@@ -1,4 +1,4 @@
-/* Copyright(C) 2026, mCast contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
+/* Copyright(C) 2026, mTuner contributors. Built on PrismCast, Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
  * tuning.ts: LG Channels channel selection.
  */
@@ -23,7 +23,7 @@ import { systemClock } from "homebridge-plugin-utils";
  * Channel Selector, with the bare home page as its address, which the strategy's execute hook reads after the navigator's load.
  *
  * LG blocks playback until its Terms of Use are accepted, which is kept in the profile's localStorage (termAgreed "Y" or "N"). That is a person's choice to make,
- * so mCast never clicks Agree: a tune that meets the Terms popup fails with a reason saying to accept them once through noVNC, instead of capturing the popup.
+ * so mTuner never clicks Agree: a tune that meets the Terms popup fails with a reason saying to accept them once through noVNC, instead of capturing the popup.
  */
 
 // How long a load waits for LG's application to show either its Terms popup or a playing channel, and how often it looks. The guide and the popup rendered within
@@ -33,7 +33,7 @@ const SETTLE_WINDOW_MS = 12000;
 const SETTLE_CADENCE_MS = 500;
 
 // The reason a tune gives when LG's Terms of Use stand in the way.
-export const LG_TERMS_REASON = "LG Channels is showing its Terms of Use, which block playback until they are accepted. Open mCast's browser through noVNC, go to " +
+export const LG_TERMS_REASON = "LG Channels is showing its Terms of Use, which block playback until they are accepted. Open mTuner's browser through noVNC, go to " +
   "lgchannels.com, read the Terms and click Agree once. LG asks again when its Terms change.";
 
 /**
@@ -76,7 +76,7 @@ interface InstalledDeeplink {
 
 const installed = new WeakMap<Page, InstalledDeeplink>();
 
-// mCast: the pages whose deeplink came from the channel's address. An address that names a channel wins over Channel Selector, so a built-in channel whose
+// mTuner: the pages whose deeplink came from the channel's address. An address that names a channel wins over Channel Selector, so a built-in channel whose
 // custom LG source keeps the built-in's own Channel Selector (Philo's "Love Nature", say) still tunes the channel its address names.
 const addressed = new WeakSet<Page>();
 
@@ -102,13 +102,13 @@ export function writeLgDeeplink(chId: string): void {
     // Storage refused (a sandboxed document): the application falls back to its last channel, which the tune's confirmation reports.
   }
 
-  /* Pin LG's player to the viewport from a stylesheet. LG's application rewrites the player's inline styles as it re-renders, which undid mCast's inline
+  /* Pin LG's player to the viewport from a stylesheet. LG's application rewrites the player's inline styles as it re-renders, which undid mTuner's inline
    * fullscreen styling about once a second, so the capture flipped between the full picture and LG's page layout while the monitor kept re-applying it
    * (seen 2026-12-17). Stylesheet !important rules hold through any inline rewrite. The second rule clears what would make an ancestor the containing block of
    * a fixed box (a transform, a filter, containment), so the pinned video measures against the viewport.
    *
    * The last two rules hide the rest of LG's page and stop its animations and transitions. The guide, its clocks and progress bars and LG's animated UI kept
-   * repainting behind the pinned player, and with Chrome's frame-rate limit off (mCast's wrapper default, for 60 fps capture) every repaint is drawn at once,
+   * repainting behind the pinned player, and with Chrome's frame-rate limit off (mTuner's wrapper default, for 60 fps capture) every repaint is drawn at once,
    * so one LG tune held the iGPU's Render engine at 94% (2026-12-17). Hidden elements keep their layout, so the Terms check still measures the popup, and a
    * visible video under hidden ancestors still renders and still takes the start's click.
    */
@@ -521,7 +521,7 @@ async function lgChannelsStrategy(page: Page, profile: ChannelSelectionProfile, 
 }
 
 /**
- * The LG Channels strategy. Not a provider module: LG needs no sign-in and has no lineup mCast reads, so it registers beside the generic strategies.
+ * The LG Channels strategy. Not a provider module: LG needs no sign-in and has no lineup mTuner reads, so it registers beside the generic strategies.
  */
 export const lgChannelsStrategyEntry: ChannelStrategyEntry = {
 

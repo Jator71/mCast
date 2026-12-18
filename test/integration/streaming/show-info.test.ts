@@ -782,7 +782,7 @@ describe("showInfo: Channels DVR API integration (show names, DVR host persisten
       });
   });
 
-  describe("each mCast source's playlist URL, read beside its channels", () => {
+  describe("each mTuner source's playlist URL, read beside its channels", () => {
 
     test("a refresh reads each matched source's playlist URL by the source's name, a source the DVR answers no URL for reading none", async () => {
 
@@ -792,7 +792,7 @@ describe("showInfo: Channels DVR API integration (show names, DVR host persisten
       await initializePersistence(ctx);
 
       const state = createDvrStubState();
-      const optioned = "http://prismcast.example.test:5589/playlist?fallback=off";
+      const optioned = "http://prismcast.example.test:3222/playlist?fallback=off";
 
       installDvrFetchStub(state);
       state.devices = [ buildFullDevice("M3U-PrismOff").device, buildFullDevice("M3U-PrismPlain").device ];

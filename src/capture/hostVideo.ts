@@ -1,4 +1,4 @@
-/* mCast addition (not part of PrismCast).
+/* mTuner addition (not part of PrismCast).
  *
  * hostVideo.ts: The host's encoder of one recording's uncompressed video, the video twin of hostAudio.ts. Where Chrome's WebCodecs cannot reach the GPU, the
  * recording worker sends the tab's frames uncompressed, and an FFmpeg child the caller's spawn function starts encodes them as H.264 on the GPU through VA-API.
@@ -73,7 +73,7 @@ export type HostVideoLayoutSpawn = (options: HostVideoSpawnOptions) => Promise<H
 
 /**
  * Starts the child that encodes one recording's video: the frames' layout, and the bitrate, its mode, the frame rate and the key interval the recording asked for.
- * The capture module imports nothing of mCast's, so the FFmpeg spawn reaches it as this function, which its caller passes.
+ * The capture module imports nothing of mTuner's, so the FFmpeg spawn reaches it as this function, which its caller passes.
  */
 export type HostVideoSpawn = (options: HostVideoSpawnOptions & { readonly bitrate: number; readonly bitrateMode: "constant" | "variable";
   readonly frameRate: number; readonly keyFrameIntervalUs: number; }) => Promise<HostVideoChild>;

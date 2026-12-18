@@ -30,11 +30,11 @@ export interface BrowserConfig {
   // as soon as the extension connects, so this is a ceiling rather than a fixed delay. Increase this value if PrismCast cannot start Chrome on a heavily loaded machine.
   initTimeout: number;
 
-  // mCast: how Chrome presents itself to sites. "auto" presents Windows Chrome only on the sites windowsIdentitySites lists, "windows" on every site, and
+  // mTuner: how Chrome presents itself to sites. "auto" presents Windows Chrome only on the sites windowsIdentitySites lists, "windows" on every site, and
   // "native" never (Chrome's own Linux identity). See manorcast/browserIdentity.ts.
   identity: string;
 
-  // mCast: the domains that get the Windows identity in auto mode, comma-separated. A domain covers its subdomains.
+  // mTuner: the domains that get the Windows identity in auto mode, comma-separated. A domain covers its subdomains.
   windowsIdentitySites: string;
 }
 
@@ -71,7 +71,7 @@ export interface PlaybackConfig {
   // initialization before we begin monitoring playback health.
   channelSwitchDelay: number;
 
-  // mCast: the channels that try a dedicated-screen tuner first, beside those whose Use dedicated tuner box is checked, as comma-separated channel keys in
+  // mTuner: the channels that try a dedicated-screen tuner first, beside those whose Use dedicated tuner box is checked, as comma-separated channel keys in
   // which * matches any run of characters (e.g. "espn*"). Every other channel captures in the shared window. Empty names none.
   dedicatedChannels: string;
 
@@ -360,11 +360,11 @@ export interface StreamingConfig {
   // resources and degrade all streams. Setting too low prevents legitimate concurrent viewing.
   maxConcurrentStreams: number;
 
-  // mCast: how LG Channels is served. "capture" captures LG's web player in Chrome; "passthrough" hands the client LG's own HLS stream (an MPEG-TS client gets it
+  // mTuner: how LG Channels is served. "capture" captures LG's web player in Chrome; "passthrough" hands the client LG's own HLS stream (an MPEG-TS client gets it
   // through an FFmpeg copy), with no Chrome. A channel with Force capture on is always captured. Read at each request. See providers/lgchannels/passthrough.ts.
   lgChannelsMode: string;
 
-  // mCast: how many dedicated-screen tuners run (0 to 8, 0 for none). A change applies at once: tuners added start with the next stream that needs one, and
+  // mTuner: how many dedicated-screen tuners run (0 to 8, 0 for none). A change applies at once: tuners added start with the next stream that needs one, and
   // tuners removed stop as soon as they are idle. See manorcast/tuners.ts.
   tuners: number;
 

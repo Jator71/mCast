@@ -18,6 +18,6 @@ describe("identity constants", () => {
 
   test("SERVICE_NAME is the documented human-readable product name", () => {
 
-    assert.equal(SERVICE_NAME, "mCast");
+    assert.equal(SERVICE_NAME, "mTuner");
   });
 });

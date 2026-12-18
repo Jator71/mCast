@@ -23,7 +23,7 @@ import { hasGuideSources } from "../../../manorcast/guide/guide.ts";
 import { helpAddress } from "../tabGroups.shared.ts";
 import { systemClock } from "homebridge-plugin-utils";
 
-/* The Overview reads top to bottom as questions in order: is anything wrong, what is playing, and where to go next. Get started leads (mCast dropped the status
+/* The Overview reads top to bottom as questions in order: is anything wrong, what is playing, and where to go next. Get started leads (mTuner dropped the status
  * line above it), then Needs attention, whose card holds the login alert's lines, which the login alert renders and the status display writes in place, above the rows the facts
  * and the system status raise, and shows while it holds any. Beneath them Current streams and Recently tuned stand beside System and Connect a player, and a narrow window
  * stacks them in that order. The cards that follow the status stream are written into the places the shared builders name, Connect a player's Plex entry among
@@ -83,13 +83,13 @@ function renderConnect({ baseUrl, facts }: { baseUrl: string; facts: OverviewFac
   // Plex reaches PrismCast at the host the page was reached at, and a forwarded host the address cannot parse falls back on the configured one, as the base
   // address does for a host it lacks.
   const host = URL.parse(baseUrl)?.hostname ?? CONFIG.server.host;
-  // mCast: the two playlists, one entry each: HLS (Channels DVR and most players) and MPEG-TS (IPTV clients that want a TS stream).
+  // mTuner: the two playlists, one entry each: HLS (Channels DVR and most players) and MPEG-TS (IPTV clients that want a TS stream).
   const hls = renderPlayer({ address: { name: "playlist", value: baseUrl + "/playlist" }, how: html("M3U playlist of HLS streams, for Channels DVR and most ",
     "players. <a href=\"", escapeHtml(helpAddress("add-to-channels-dvr")), "\">Show me how</a>"), name: "HLS stream link" });
   const mpegts = renderPlayer({ address: { name: "mpegtsPlaylist", value: baseUrl + MPEGTS_PLAYLIST_PATH },
     how: html("M3U playlist of MPEG-TS streams, for IPTV players that want a TS stream."), name: "MPEG-TS stream link" });
 
-  // mCast: the merged XMLTV guide, listed once a guide source is set in Channels > Guide.
+  // mTuner: the merged XMLTV guide, listed once a guide source is set in Channels > Guide.
   const guide = hasGuideSources() ? html("<div class=\"overview-connect\">", renderPlayer({ address: { name: "guide", value: baseUrl + GUIDE_XMLTV_PATH },
     how: html("XMLTV guide for the matched channels, which both playlists already name."), name: "XMLTV guide link" }), "</div>") : html();
 
@@ -105,7 +105,7 @@ function renderConnect({ baseUrl, facts }: { baseUrl: string; facts: OverviewFac
  */
 export function generateOverviewContent({ baseUrl, facts, loginAlert, streams: playing, system, tuneHistory }: OverviewContentOptions): Markup {
 
-  // mCast: the tuners the streams playing hold, of the pool's fixed size.
+  // mTuner: the tuners the streams playing hold, of the pool's fixed size.
   const tunerTotal = clampTunerCount(CONFIG.streaming.tuners);
   const tunersBusy = countBusyTuners(playing.map((stream) => stream.tuner));
   const view: OverviewView = { facts, figuresInMarkup: true, logins: loginAlert.count, system, uptime: system.uptime };

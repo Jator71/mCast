@@ -1,6 +1,6 @@
 /* Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
  *
- * tuneHistory.ts: The Dashboard's Recently tuned card: the last channels mCast tuned, kept in tune-history.json in the data directory so the card survives a
+ * tuneHistory.ts: The Dashboard's Recently tuned card: the last channels mTuner tuned, kept in tune-history.json in the data directory so the card survives a
  * restart, and sent to every open page as a tune starts, as its show name changes and as it ends.
  */
 

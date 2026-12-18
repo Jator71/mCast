@@ -1,4 +1,4 @@
-/* mCast addition (not part of PrismCast).
+/* mTuner addition (not part of PrismCast).
  *
  * frameRate.test.ts: Unit tests for the adaptive capture frame rate.
  */

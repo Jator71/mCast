@@ -95,12 +95,12 @@ describe("POST /debug - the filter applies at once and persists through the vali
     const info = t.mock.method(LOG, "info", () => undefined);
     const response = await postToggle(app, "tuning:hulu");
     const restartOutcome = info.mock.calls.filter((call) => call.arguments[0] ===
-      "Settings saved. Restart mCast for the settings marked Restart to take effect.");
+      "Settings saved. Restart mTuner for the settings marked Restart to take effect.");
 
     assert.equal(response.status, 303, "the redirect answers");
     assert.equal(restartOutcome.length, 1, "the save earned the restart the hand edit calls for, and the page logged it");
     assert.equal(CONFIG.logging.debugFilter, "tuning:hulu", "the filter is committed");
-    assert.equal(CONFIG.server.port, 5589, "the restart-class value stays out of the running configuration");
+    assert.equal(CONFIG.server.port, 3222, "the restart-class value stays out of the running configuration");
     assert.deepEqual(getConfigurationGap().held.map((change) => change.path), ["server.port"], "the hand-edited value is pending a restart");
   });
 });

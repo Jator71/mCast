@@ -124,7 +124,7 @@ export interface FMP4SegmenterOptions {
   // a resume, or a preroll. When the continuity carries a previous init segment, the marker is suppressed if the new init segment is byte-identical to it.
   pendingDiscontinuity?: boolean;
 
-  // The base URL for constructing absolute preroll segment URIs in the composite playlist (e.g., "http://192.168.1.100:5589"). Null when no preroll is active.
+  // The base URL for constructing absolute preroll segment URIs in the composite playlist (e.g., "http://192.168.1.100:3222"). Null when no preroll is active.
   prerollBaseUrl?: Nullable<string>;
 
   // Number of preroll segments preceding this segmenter's content. When non-zero, generatePlaylist() includes preroll entries for indices below the continuity's

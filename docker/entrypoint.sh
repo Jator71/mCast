@@ -1,7 +1,7 @@
 #!/bin/bash
 # Copyright(C) 2024-2026, HJD (https://github.com/hjdhjd). All rights reserved.
 #
-# entrypoint.sh: Container startup script for mCast - launches Xvfb, x11vnc, noVNC, and PrismCast with shared signal handling and log forwarding.
+# entrypoint.sh: Container startup script for mTuner - launches Xvfb, x11vnc, noVNC, and PrismCast with shared signal handling and log forwarding.
 
 set -e
 
@@ -34,12 +34,12 @@ LOGFILE="${PRISMCAST_LOG_FILE:-${DATA_DIR}/prismcast.log}"
 
 export DISPLAY=:${DISPLAY_NUM}
 
-echo "Starting mCast with noVNC support..."
+echo "Starting mTuner with noVNC support..."
 echo "  Display: ${DISPLAY}"
 echo "  Screen: ${SCREEN_WIDTH}x${SCREEN_HEIGHT}x${SCREEN_DEPTH}"
 echo "  VNC Port: ${VNC_PORT}"
 echo "  noVNC Port: ${NOVNC_PORT}"
-echo "  mCast Port: ${PORT:-5589}"
+echo "  mTuner Port: ${PORT:-3222}"
 echo "  Data Directory: ${DATA_DIR}"
 if [ -e /dev/dri/renderD128 ]; then
   echo "  Intel GPU: /dev/dri/renderD128 present (LIBVA_DRIVER_NAME=${LIBVA_DRIVER_NAME:-not set})"
@@ -81,7 +81,7 @@ if [ "${DISABLE_DRI3}" != "false" ]; then
   VFBCOMMAND=""
 fi
 
-# mCast: dedicated-screen tuners (MANORCAST_TUNERS) start their own Xvfb displays with the same GPU backing as the main display.
+# mTuner: dedicated-screen tuners (MANORCAST_TUNERS) start their own Xvfb displays with the same GPU backing as the main display.
 export MANORCAST_TUNER_XVFB_ARGS="${MANORCAST_TUNER_XVFB_ARGS:-${VFBCOMMAND}}"
 
 # Ensure the DRI render node is accessible.
@@ -158,12 +158,12 @@ echo "noVNC started successfully."
 echo ""
 echo "=============================================="
 echo "  noVNC available at: http://localhost:${NOVNC_PORT}/vnc.html"
-echo "  mCast UI at:    http://localhost:${PORT:-5589}"
+echo "  mTuner UI at:    http://localhost:${PORT:-3222}"
 echo "=============================================="
 echo ""
 
 # Start PrismCast in the background. PrismCast logs to a file by default.
-echo "Starting mCast..."
+echo "Starting mTuner..."
 
 # Ensure the data directory exists before PrismCast starts writing to it.
 mkdir -p "$DATA_DIR"
@@ -173,13 +173,13 @@ if [ -n "$PRISMCAST_CHROME_DATA_DIR" ]; then
   mkdir -p "$PRISMCAST_CHROME_DATA_DIR"
 fi
 
-# mCast: the entrypoint starts mCast again whenever it exits on its own with code 0, which is how a restart from the page (Settings > Restart mCast, or a saved
+# mTuner: the entrypoint starts mTuner again whenever it exits on its own with code 0, which is how a restart from the page (Settings > Restart mTuner, or a saved
 # setting marked Restart) ends the process. A container stop runs cleanup, which exits the script, so it never relaunches. Any other exit code ends the container
 # as before, for Docker's restart policy to handle.
 export MANORCAST_SUPERVISED=1
 
 # Launch PrismCast, forwarding any command-line arguments from docker run.
-mcast "$@" &
+mtuner "$@" &
 PRISMCAST_PID=$!
 STARTED_AT=$SECONDS
 
@@ -199,7 +199,7 @@ if [ -f "$LOGFILE" ]; then
 fi
 
 while true; do
-  # Wait for mCast to exit.
+  # Wait for mTuner to exit.
   wait $PRISMCAST_PID
   EXIT_CODE=$?
 
@@ -208,9 +208,9 @@ while true; do
     break
   fi
 
-  echo "mCast exited to restart. Starting it again..."
+  echo "mTuner exited to restart. Starting it again..."
   sleep 1
-  mcast "$@" &
+  mtuner "$@" &
   PRISMCAST_PID=$!
   STARTED_AT=$SECONDS
 done

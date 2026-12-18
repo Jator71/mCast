@@ -1,4 +1,4 @@
-/* mCast addition (not part of PrismCast).
+/* mTuner addition (not part of PrismCast).
  *
  * tunerPool.ts: The running process's one dedicated-screen tuner pool, wired to the real Xvfb, Chrome and main browser. See tuners.ts for what a tuner is.
  */
