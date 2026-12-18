@@ -3,15 +3,18 @@
  * lgPassthrough.ts: Serving an LG Channels channel in passthrough mode: an HLS redirect, or an FFmpeg copy to MPEG-TS.
  */
 
-import { LG_PASSTHROUGH_USER_AGENT, resolveLgRelayUrl, resolveLgStreamUrl } from "../../providers/lgchannels/passthrough.ts";
-import { LOG, formatError, resolveFFmpegPath, spawnFFmpegWithArgs } from "../../utils/index.ts";
+import { LG_PASSTHROUGH_USER_AGENT, absolutizeHlsPlaylist, fetchLgPlaylist, resolveLgRelayUrl, resolveLgStreamUrl } from "../../providers/lgchannels/passthrough.ts";
+import { LOG, formatError, resolveNetworkFFmpegPath, spawnFFmpegWithArgs } from "../../utils/index.ts";
 import type { Request, Response } from "express";
 import type { Nullable } from "../../types/index.ts";
 import type { TuneSources } from "./hls.ts";
 import { lgChannelIdForChannel } from "../../providers/lgchannels/address.ts";
+import { systemClock } from "homebridge-plugin-utils";
 
 /* In passthrough mode (Settings > LG Channels Mode), a request for a channel whose first source is on LG Channels never reaches Chrome. An HLS request is
- * redirected to LG's own stream, so the client plays it directly. An MPEG-TS request, from an HDHomeRun client that cannot follow a redirect to HLS, is answered
+ * answered with LG's own master playlist, fetched by mCast and rewritten with absolute addresses, so the client plays LG's variants and segments directly. It is
+ * served rather than redirected to because some players (Emby's and Channels DVR's tuners among them) resolve a playlist's relative addresses against the
+ * address they asked for, not the one a redirect landed on. An MPEG-TS request, from an HDHomeRun client that cannot follow a redirect to HLS, is answered
  * by FFmpeg reading LG's stream and copying it to MPEG-TS, with no re-encode. Neither registers a stream: nothing holds a tuner, and nothing shows under Current
  * Streams. When LG's stream cannot be resolved, the request falls through to the ordinary capture path, so the channel's capture (and its other sources) still
  * play it.
@@ -30,7 +33,7 @@ export function lgPassthroughChannelId(sources: TuneSources): Nullable<string> {
 }
 
 /**
- * Redirects an HLS request to LG's own stream.
+ * Answers an HLS request with LG's own master playlist, its addresses made absolute; a redirect to LG's stream when the playlist cannot be read.
  * @param channelName - The channel key, for the log.
  * @param chId - The LG channel id.
  * @param res - Express response object.
@@ -47,10 +50,22 @@ export async function redirectToLgStream(channelName: string, chId: string, res:
     return false;
   }
 
-  LOG.info("LG Channels passthrough: sending the player straight to LG's stream for %s.", channelName);
+  const playlist = await fetchLgPlaylist(url);
 
   res.setHeader("Cache-Control", "no-cache");
-  res.redirect(302, url);
+
+  if(!playlist) {
+
+    LOG.info("LG Channels passthrough: sending the player straight to LG's stream for %s.", channelName);
+    res.redirect(302, url);
+
+    return true;
+  }
+
+  LOG.info("LG Channels passthrough: serving LG's playlist for %s.", channelName);
+
+  res.setHeader("Content-Type", "application/vnd.apple.mpegurl");
+  res.send(absolutizeHlsPlaylist(playlist.text, playlist.url));
 
   return true;
 }
@@ -91,7 +106,7 @@ export function buildLgRelayArgs(url: string): string[] {
  */
 export async function relayLgStreamAsMpegTs(channelName: string, chId: string, req: Request, res: Response): Promise<boolean> {
 
-  const [ streamUrl, ffmpegBin ] = await Promise.all([ resolveLgStreamUrl(chId), resolveFFmpegPath() ]);
+  const [ streamUrl, ffmpegBin ] = await Promise.all([ resolveLgStreamUrl(chId), resolveNetworkFFmpegPath() ]);
 
   if(!streamUrl || !ffmpegBin) {
 
@@ -107,7 +122,7 @@ export async function relayLgStreamAsMpegTs(channelName: string, chId: string, r
 
   const relayUrl = await resolveLgRelayUrl(streamUrl);
 
-  LOG.info("LG Channels passthrough: relaying LG's stream for %s to an MPEG-TS client.", channelName);
+  LOG.info("LG Channels passthrough: relaying LG's stream for %s to an MPEG-TS client with %s, from %s.", channelName, ffmpegBin, new URL(relayUrl).host);
 
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "close");
@@ -127,9 +142,31 @@ export async function relayLgStreamAsMpegTs(channelName: string, chId: string, r
     }
   });
 
+  const startedAt = systemClock.now();
+  let firstData = true;
+
   relay.stdin.end();
+  relay.stdout.on("data", () => {
+
+    if(firstData) {
+
+      firstData = false;
+      LOG.info("LG Channels passthrough for %s: first data after %s ms.", channelName, String(systemClock.now() - startedAt));
+    }
+  });
   relay.stdout.pipe(res);
   relay.stdout.on("end", () => res.end());
+
+  // FFmpeg's own complaints go to the log as warnings, so a relay that never starts says why without debug logging.
+  relay.process.stderr?.on("data", (data: Buffer) => {
+
+    const message = data.toString().trim();
+
+    if((message !== "") && !relay.isShuttingDown()) {
+
+      LOG.warn("LG Channels relay for %s: %s", channelName, message);
+    }
+  });
 
   // The client hanging up ends the copy.
   res.on("close", () => relay.kill());

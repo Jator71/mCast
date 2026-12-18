@@ -392,7 +392,7 @@ describe("setupStream - the source a tune reaches", () => {
 
   test("a failed tune's sign-in guidance names a listed source by its channel's label for it, as the Sources cell does", async (t) => {
 
-    // A catalog channel with no Fox One source, bound by the user to Fox's domain, is a custom source, which its group labels apart from the service its URL is on.
+    // A catalog channel with no Fox One source, bound by the user to Fox's domain, is a custom source, which its group labels by the service its URL is on.
     await mutateChannels((data) => {
 
       data.channels["amcthrillers"] = { channelSelector: "FOXD2C", name: "AMC Thrillers", url: "https://www.fox.com/live/channels" };
@@ -402,7 +402,7 @@ describe("setupStream - the source a tune reaches", () => {
 
     const { failure } = await tuneToFailure(t, { channel: resolvedChannel("amcthrillers"), channelName: "amcthrillers", sourceKey: "amcthrillers" });
 
-    assert.match(failure.userMessage, /^Fox One \(custom\) needs login\./);
+    assert.match(failure.userMessage, /^Fox One needs login\./);
   });
 
   test("a failed tune whose key its channel's list does not hold names the channel's own service", async (t) => {

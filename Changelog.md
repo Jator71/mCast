@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 mCast (called ManorCast before 0.2.4) is numbered on its own, by generation: 0.1 was the private fork of PrismCast 1.14, and 0.2 is this public fork of PrismCast 2.0.1. The 1.x and 2.x
 entries below the mCast and ManorCast ones are HJD's, for the PrismCast releases mCast is built on.
 
+## 0.3.7 (2026-12-18)
+  * Fix: LG Channels passthrough played in VLC but not in Emby or Channels DVR. HLS clients now get LG's playlist from mCast with every address made absolute, instead of a redirect to LG, so players that read relative addresses against the address they asked for find LG's streams. The MPEG-TS (HDHomeRun) copy now uses the system FFmpeg, which in the Docker image is Debian's full build with HTTPS and HLS support, ahead of the bundled one.
+  * Change: the log shows which FFmpeg the LG MPEG-TS copy runs, when its first data arrives, and FFmpeg's own errors as warnings.
+  * Change: a custom source on a known site is named just after its service, such as **LG Channels**, with no "(custom)". The **Your URL** badge still marks it as one you added.
+
 ## 0.3.6 (2026-12-18)
   * Change: a custom source on a built-in channel is named after its service when mCast knows the site, such as **LG Channels (custom)** or **Fox One (custom)**, instead of **Custom (lgchannels.com)**. A URL on a site mCast doesn't know still reads **Custom (domain)**.
   * Fix: an LG Channels source added to a built-in channel kept the built-in's Channel Selector (Philo's "Love Nature", for one), and the capture then tried to open LG on a channel called "Love Nature". When the LG address names a channel (LG's share link, or `?chId=`), the address now wins and the Channel Selector is ignored. Passthrough already read the address first.

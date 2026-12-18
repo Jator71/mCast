@@ -240,6 +240,77 @@ export function pickLgVariantUrl(playlist: string, baseUrl: string): Nullable<st
 }
 
 /**
+ * Rewrites every address in an HLS playlist as an absolute one, resolved against the playlist's own address: the variant and segment lines, and the URI="..."
+ * attributes of tags such as #EXT-X-MEDIA, #EXT-X-KEY and #EXT-X-MAP. A playlist served from mCast's address then still points at LG's hosts.
+ * @param playlist - The playlist's text.
+ * @param baseUrl - The playlist's own address, after any redirect.
+ * @returns The playlist with absolute addresses.
+ */
+export function absolutizeHlsPlaylist(playlist: string, baseUrl: string): string {
+
+  const absolute = (uri: string): string => URL.parse(uri, baseUrl)?.href ?? uri;
+
+  return playlist.split(/\r?\n/).map((line) => {
+
+    const trimmed = line.trim();
+
+    if(trimmed === "") {
+
+      return trimmed;
+    }
+
+    if(trimmed.startsWith("#")) {
+
+      return trimmed.replace(/URI="([^"]*)"/g, (_match, uri: string) => "URI=\"" + absolute(uri) + "\"");
+    }
+
+    return absolute(trimmed);
+  }).join("\n");
+}
+
+/**
+ * Fetches an LG stream's playlist, following its redirects.
+ * @param streamUrl - The stream's address.
+ * @param fetchImpl - The fetch to call.
+ * @returns The playlist's text and its final address, or null when it could not be read or is not an HLS playlist.
+ */
+export async function fetchLgPlaylist(streamUrl: string, fetchImpl: PassthroughFetch = globalThis.fetch): Promise<Nullable<{ text: string; url: string }>> {
+
+  const bound = timeoutSignal(API_TIMEOUT_MS);
+
+  try {
+
+    const response = await fetchImpl(streamUrl, { headers: { "User-Agent": LG_PASSTHROUGH_USER_AGENT }, signal: bound.signal });
+
+    if(!response.ok) {
+
+      LOG.warn("LG Channels' stream answered HTTP %s.", String(response.status));
+
+      return null;
+    }
+
+    const text = await response.text();
+
+    if(!text.trimStart().startsWith("#EXTM3U")) {
+
+      LOG.warn("LG Channels' stream did not answer with an HLS playlist.");
+
+      return null;
+    }
+
+    return { text, url: response.url || streamUrl };
+  } catch(error) {
+
+    LOG.warn("Could not read LG Channels' stream: %s.", formatError(error));
+
+    return null;
+  } finally {
+
+    bound.cancel();
+  }
+}
+
+/**
  * Resolves the address an MPEG-TS relay reads: the best variant of the stream's master playlist, or the stream's own address when it has no variant to pick or
  * could not be read.
  * @param streamUrl - The stream's address.
@@ -248,25 +319,9 @@ export function pickLgVariantUrl(playlist: string, baseUrl: string): Nullable<st
  */
 export async function resolveLgRelayUrl(streamUrl: string, fetchImpl: PassthroughFetch = globalThis.fetch): Promise<string> {
 
-  const bound = timeoutSignal(API_TIMEOUT_MS);
+  const playlist = await fetchLgPlaylist(streamUrl, fetchImpl);
 
-  try {
-
-    const response = await fetchImpl(streamUrl, { headers: { "User-Agent": LG_PASSTHROUGH_USER_AGENT }, signal: bound.signal });
-
-    if(response.ok) {
-
-      return pickLgVariantUrl(await response.text(), response.url || streamUrl) ?? streamUrl;
-    }
-  } catch(error) {
-
-    LOG.debug("tuning:lgchannels", "Could not read the LG Channels master playlist: %s.", formatError(error));
-  } finally {
-
-    bound.cancel();
-  }
-
-  return streamUrl;
+  return (playlist ? pickLgVariantUrl(playlist.text, playlist.url) : null) ?? streamUrl;
 }
 
 /**
