@@ -102,12 +102,19 @@ export function writeLgDeeplink(chId: string): void {
    * fullscreen styling about once a second, so the capture flipped between the full picture and LG's page layout while the monitor kept re-applying it
    * (seen 2026-12-17). Stylesheet !important rules hold through any inline rewrite. The second rule clears what would make an ancestor the containing block of
    * a fixed box (a transform, a filter, containment), so the pinned video measures against the viewport.
+   *
+   * The last two rules hide the rest of LG's page and stop its animations and transitions. The guide, its clocks and progress bars and LG's animated UI kept
+   * repainting behind the pinned player, and with Chrome's frame-rate limit off (mCast's wrapper default, for 60 fps capture) every repaint is drawn at once,
+   * so one LG tune held the iGPU's Render engine at 94% (2026-12-17). Hidden elements keep their layout, so the Terms check still measures the popup, and a
+   * visible video under hidden ancestors still renders and still takes the start's click.
    */
   const css = "video.vjs-tech, #videoPlayerMain video { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; " +
     "max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important; border: none !important; " +
     "object-fit: contain !important; background: #000 !important; transform: none !important; z-index: 2147483647 !important; }\n" +
     ":has(video.vjs-tech), :has(#videoPlayerMain video) { transform: none !important; filter: none !important; contain: none !important; " +
-    "perspective: none !important; will-change: auto !important; }";
+    "perspective: none !important; will-change: auto !important; }\n" +
+    "body * { visibility: hidden !important; animation: none !important; transition: none !important; }\n" +
+    "video.vjs-tech, #videoPlayerMain video { visibility: visible !important; }";
 
   const pin = (): void => {
 

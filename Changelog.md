@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 mCast (called ManorCast before 0.2.4) is numbered on its own, by generation: 0.1 was the private fork of PrismCast 1.14, and 0.2 is this public fork of PrismCast 2.0.1. The 1.x and 2.x
 entries below the mCast and ManorCast ones are HJD's, for the PrismCast releases mCast is built on.
 
+## 0.3.4 (2026-12-17)
+  * Fix: one LG Channels tune held the GPU's Render engine near 95%. LG's guide and animations kept repainting behind the player, and mCast's Chrome draws every repaint at once (its frame-rate limit is off for 60 fps capture). mCast now hides the rest of LG's page and stops its animations, so only the video is drawn.
+
 ## 0.3.3 (2026-12-17)
   * Fix: LG Channels stayed on the channel's still picture and the tune timed out. mCast now starts LG's player through its own video.js player, and when that doesn't start it, clicks the video the way a person would. LG channels also get 25 seconds, not 11, to start playing, and mCast logs the player's state after each attempt.
 

@@ -98,6 +98,10 @@ describe("writeLgDeeplink", () => {
     assert.deepEqual(Object.fromEntries(sessionStorage.map), { "deeplink-chId": "wildearthus_wildearthus_US", "deeplink-processed": "1", "deeplink-target": "detail" });
     assert.equal(pinDocument.appended.length, 1, "the player pin stylesheet goes in once");
     assert.match(pinDocument.appended[0]?.textContent ?? "", /video\.vjs-tech[^}]*position: fixed !important/);
+    const pinCss = pinDocument.appended[0]?.textContent ?? "";
+
+    assert.match(pinCss, /body \* \{ visibility: hidden !important; animation: none !important/, "the rest of the page is hidden and still");
+    assert.match(pinCss, /video\.vjs-tech, #videoPlayerMain video \{ visibility: visible !important; \}$/, "the player shows through");
   });
 
   test("leaves other sites and frames alone", () => {
