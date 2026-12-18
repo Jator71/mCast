@@ -63,6 +63,13 @@ const SETTINGS_SECTIONS: readonly { readonly displayName: string; readonly id: s
   },
   {
 
+    displayName: "Free channel services",
+    id: "free-services",
+    paths: ["streaming.lgChannelsMode"],
+    subtab: SETTINGS_TAB.id
+  },
+  {
+
     displayName: "Channels DVR and Plex",
     id: "dvr-and-plex",
     paths: [ "channelsDvr.port", "hdhr.enabled", "hdhr.discoveryEnabled", "hdhr.port", "hdhr.friendlyName" ],

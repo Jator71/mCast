@@ -13,6 +13,7 @@ import { getAudioPlaylist, getAudioSegment, getInitSegment, getNamedInitSegment,
 import { getChannelStreamId, terminateStream } from "../lifecycle.ts";
 import { getResolvedChannel, isChannelAvailableByService, readTuneWalk } from "../../config/services/services.ts";
 import { handleSetupFailure, initializeStream, registerPendingStream } from "../setup/registration.ts";
+import { lgPassthroughChannelId, redirectToLgStream } from "./lgPassthrough.ts";
 import { CONFIG } from "../../config/settings/configuration.ts";
 import { StreamSetupError } from "../setup/setupFailure.ts";
 import { completeStreamSetup } from "../setup/completion.ts";
@@ -251,6 +252,33 @@ export function validateChannel(channelName: string, { fallbackOff = false, prof
   return { sources: [ { channel, key: firstKey }, ...later ], valid: true };
 }
 
+/**
+ * mCast: answers the LG Channels channel id a request passes through, when LG Channels Mode is passthrough, no stream for the channel is running already, the
+ * request names no profile, and the channel's first source is on LG Channels and not locked to capture. A request this answers null for takes the ordinary path,
+ * which answers any refusal itself.
+ * @param channelName - The channel key from the request URL.
+ * @param req - Express request object.
+ * @returns The channel id, or null when the request is not a passthrough.
+ */
+export function findLgPassthrough(channelName: string, req: Request): Nullable<string> {
+
+  if((CONFIG.streaming.lgChannelsMode !== "passthrough") || (getChannelStreamId(channelName) !== undefined)) {
+
+    return null;
+  }
+
+  const fallbackOff = readFallbackOff(req.query["fallback"]);
+
+  if((fallbackOff === undefined) || (readTextField(req.query["profile"]) !== "")) {
+
+    return null;
+  }
+
+  const validation = validateChannel(channelName, { fallbackOff });
+
+  return validation.valid ? lgPassthroughChannelId(validation.sources) : null;
+}
+
 // Public Endpoint Handlers.
 
 /**
@@ -432,6 +460,14 @@ export async function handleHLSPlaylist(req: Request, res: Response): Promise<vo
   if(!channelName) {
 
     sendTextError(res, 400, "Channel name is required.");
+
+    return;
+  }
+
+  // mCast: an LG Channels channel in passthrough mode is sent straight to LG's own stream.
+  const lgChannelId = findLgPassthrough(channelName, req);
+
+  if(lgChannelId && (await redirectToLgStream(channelName, lgChannelId, res))) {
 
     return;
   }

@@ -130,3 +130,31 @@ export function lgChannelsShareLink(chId: string): string {
 
   return LG_CHANNELS_HOME + "?" + Buffer.from("target=detail&chId=" + chId + "&caller=linkcopy", "utf8").toString("base64");
 }
+
+/**
+ * How mCast serves LG Channels: by capturing LG's web player in Chrome (capture), or by handing the player LG's own stream, with no Chrome at all
+ * (passthrough). Chosen for the whole service in Settings; a channel with Force capture on is always captured.
+ */
+export type LgChannelsMode = "capture" | "passthrough";
+
+// The modes, for the settings catalog.
+export const LG_CHANNELS_MODES: readonly LgChannelsMode[] = [ "capture", "passthrough" ];
+
+/**
+ * Reads the channel id a channel names: from its address, else from its Channel Selector (an id, or a share link).
+ * @param channel - The channel's address and Channel Selector.
+ * @param channel.channelSelector - The channel's Channel Selector, if any.
+ * @param channel.url - The channel's address.
+ * @returns The channel id, or null when the channel is not on LG Channels or names no channel.
+ */
+export function lgChannelIdForChannel(channel: { readonly channelSelector?: string; readonly url: string }): Nullable<string> {
+
+  if(!isLgChannelsUrl(channel.url)) {
+
+    return null;
+  }
+
+  const selector = channel.channelSelector;
+
+  return lgChannelIdFromUrl(channel.url) ?? ((selector === undefined) ? null : (lgChannelIdFromUrl(selector) ?? cleanLgChannelId(selector)));
+}

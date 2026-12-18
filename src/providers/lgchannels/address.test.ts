@@ -3,7 +3,7 @@
  * address.test.ts: Tests for LG Channels channel addresses.
  */
 
-import { cleanLgChannelId, isLgChannelsUrl, lgChannelIdFromUrl, lgChannelsShareLink } from "./address.ts";
+import { cleanLgChannelId, isLgChannelsUrl, lgChannelIdForChannel, lgChannelIdFromUrl, lgChannelsShareLink } from "./address.ts";
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -76,5 +76,17 @@ describe("cleanLgChannelId", () => {
     assert.equal(cleanLgChannelId(null), null);
     assert.equal(cleanLgChannelId("a".repeat(201)), null);
     assert.equal(cleanLgChannelId("bad\u0001id"), null);
+  });
+});
+
+describe("lgChannelIdForChannel", () => {
+
+  test("reads the address first, then the Channel Selector, and nothing off LG Channels", () => {
+
+    assert.equal(lgChannelIdForChannel({ url: shareLink("bbcearth_bbce5_US") }), "bbcearth_bbce5_US");
+    assert.equal(lgChannelIdForChannel({ channelSelector: "FREQ938", url: "https://lgchannels.com/" }), "FREQ938");
+    assert.equal(lgChannelIdForChannel({ channelSelector: shareLink("99992106"), url: "https://lgchannels.com/" }), "99992106");
+    assert.equal(lgChannelIdForChannel({ url: "https://lgchannels.com/" }), null);
+    assert.equal(lgChannelIdForChannel({ channelSelector: "FREQ938", url: "https://pluto.tv/us/live-tv/abc" }), null);
   });
 });
