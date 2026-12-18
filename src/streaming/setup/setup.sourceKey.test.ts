@@ -402,7 +402,7 @@ describe("setupStream - the source a tune reaches", () => {
 
     const { failure } = await tuneToFailure(t, { channel: resolvedChannel("amcthrillers"), channelName: "amcthrillers", sourceKey: "amcthrillers" });
 
-    assert.match(failure.userMessage, /^Custom \(fox\.com\) needs login\./);
+    assert.match(failure.userMessage, /^Fox One \(custom\) needs login\./);
   });
 
   test("a failed tune whose key its channel's list does not hold names the channel's own service", async (t) => {

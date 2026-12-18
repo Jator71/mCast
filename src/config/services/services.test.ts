@@ -1758,7 +1758,7 @@ describe("a channel's source order", () => {
 
       buildServiceGroups({ amcthrillers: custom });
 
-      assert.equal(getSourceLabel("amcthrillers"), "Custom (hulu.com)");
+      assert.equal(getSourceLabel("amcthrillers"), "Hulu (custom)");
       assert.notEqual(getSourceLabel("amcthrillers"), getChannelServiceLabel(custom), "the custom source's label is its group's, apart from its URL's service");
       assert.equal(getSourceLabel("amcthrillers" + PREDEFINED_SUFFIX), predefined.service ?? getServiceDisplayName(predefined.url));
     });
