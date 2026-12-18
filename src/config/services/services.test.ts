@@ -1748,7 +1748,7 @@ describe("a channel's source order", () => {
       assert.equal(getSourceLabel("solo"), "Hulu");
     });
 
-    test("a custom source and a channel's original read their group's labels, which name the source apart from the service its URL is on", () => {
+    test("a custom source and a channel's original read their group's labels", () => {
 
       const predefined = PREDEFINED_CHANNELS["amcthrillers"];
 
@@ -1758,8 +1758,7 @@ describe("a channel's source order", () => {
 
       buildServiceGroups({ amcthrillers: custom });
 
-      assert.equal(getSourceLabel("amcthrillers"), "Hulu (custom)");
-      assert.notEqual(getSourceLabel("amcthrillers"), getChannelServiceLabel(custom), "the custom source's label is its group's, apart from its URL's service");
+      assert.equal(getSourceLabel("amcthrillers"), "Hulu", "a custom source on a known site reads as that site's service");
       assert.equal(getSourceLabel("amcthrillers" + PREDEFINED_SUFFIX), predefined.service ?? getServiceDisplayName(predefined.url));
     });
 

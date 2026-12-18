@@ -199,6 +199,17 @@ export const resolveFFmpegPath = memoizeAsync<string | undefined>(async () => pr
  */
 export const resolvePrerollFFmpegPath = memoizeAsync<string | undefined>(async () => probePrerollFFmpegPath());
 
+/**
+ * mCast: resolves an FFmpeg for reading a stream over the network (an HLS address over HTTPS): the system's FFmpeg first, because a distribution build (the
+ * Docker image's Debian FFmpeg) carries the TLS and HLS support a network read needs, then whatever resolveFFmpegPath finds. Memoized like its siblings.
+ */
+export const resolveNetworkFFmpegPath = memoizeAsync<string | undefined>(async () => {
+
+  const ctx = createDefaultFFmpegContext();
+
+  return (await probeSystemFFmpeg(ctx)) ?? (await probeFFmpegPath(ctx));
+});
+
 // FFmpeg Process Types.
 
 /**

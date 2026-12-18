@@ -3,9 +3,9 @@
  * passthrough.test.ts: Tests for LG Channels passthrough address resolution.
  */
 
+import { absolutizeHlsPlaylist, decodeLgApiBody, fetchLgPlaylist, fillLgStreamMacros, findLgStreamTemplate, pickLgVariantUrl, resetLgPassthroughForTests,
+  resolveLgRelayUrl, resolveLgStreamUrl } from "./passthrough.ts";
 import { beforeEach, describe, test } from "node:test";
-import { decodeLgApiBody, fillLgStreamMacros, findLgStreamTemplate, pickLgVariantUrl, resetLgPassthroughForTests, resolveLgRelayUrl,
-  resolveLgStreamUrl } from "./passthrough.ts";
 import type { PassthroughFetch } from "./passthrough.ts";
 import assert from "node:assert/strict";
 import { deflateSync } from "node:zlib";
@@ -155,5 +155,40 @@ describe("pickLgVariantUrl", () => {
 
     assert.equal(await resolveLgRelayUrl("https://lg.example/master.m3u8", fetch), "https://edge.example/x/high.m3u8");
     assert.equal(await resolveLgRelayUrl("https://gone.example/master.m3u8", fetch), "https://gone.example/master.m3u8");
+  });
+});
+
+describe("absolutizeHlsPlaylist", () => {
+
+  test("makes variant lines and URI attributes absolute against the playlist's final address", () => {
+
+    const playlist = [
+      "#EXTM3U", "#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",URI=\"audio/en.m3u8\"",
+      "#EXT-X-STREAM-INF:BANDWIDTH=100", "v1/playlist.m3u8",
+      "#EXT-X-STREAM-INF:BANDWIDTH=200", "https://cdn.example/v2/playlist.m3u8", ""
+    ].join("\r\n");
+
+    assert.equal(absolutizeHlsPlaylist(playlist, "https://edge.example/s/master.m3u8"), [
+      "#EXTM3U", "#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",URI=\"https://edge.example/s/audio/en.m3u8\"",
+      "#EXT-X-STREAM-INF:BANDWIDTH=100", "https://edge.example/s/v1/playlist.m3u8",
+      "#EXT-X-STREAM-INF:BANDWIDTH=200", "https://cdn.example/v2/playlist.m3u8", ""
+    ].join("\n"));
+  });
+});
+
+describe("fetchLgPlaylist", () => {
+
+  test("answers the playlist and its address after the redirect, and null for anything that is not a playlist", async () => {
+
+    const fetch = fakeFetch({
+
+      "https://lg.example/bad.m3u8": { body: "<html>", url: "https://lg.example/bad.m3u8" },
+      "https://lg.example/gone.m3u8": { body: "", status: 404 },
+      "https://lg.example/master.m3u8": { body: "#EXTM3U\n", url: "https://edge.example/x/playlist.m3u8" }
+    });
+
+    assert.deepEqual(await fetchLgPlaylist("https://lg.example/master.m3u8", fetch), { text: "#EXTM3U\n", url: "https://edge.example/x/playlist.m3u8" });
+    assert.equal(await fetchLgPlaylist("https://lg.example/bad.m3u8", fetch), null);
+    assert.equal(await fetchLgPlaylist("https://lg.example/gone.m3u8", fetch), null);
   });
 });
