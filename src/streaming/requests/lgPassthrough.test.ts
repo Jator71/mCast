@@ -32,13 +32,13 @@ describe("lgPassthroughChannelId", () => {
 
 describe("buildLgRelayArgs", () => {
 
-  test("copies the stream to MPEG-TS on stdout with no re-encode", () => {
+  test("remuxes what mCast feeds it on stdin to MPEG-TS on stdout with no re-encode", () => {
 
-    const args = buildLgRelayArgs("https://lg.example/playlist.m3u8");
+    const args = buildLgRelayArgs();
 
-    assert.equal(args[args.indexOf("-i") + 1], "https://lg.example/playlist.m3u8");
+    assert.equal(args[args.indexOf("-i") + 1], "pipe:0");
     assert.equal(args[args.indexOf("-c") + 1], "copy");
-    assert.equal(args[args.indexOf("-f") + 1], "mpegts");
+    assert.equal(args[args.lastIndexOf("-f") + 1], "mpegts");
     assert.equal(args.at(-1), "pipe:1");
   });
 });

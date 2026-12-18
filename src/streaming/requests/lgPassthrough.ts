@@ -3,12 +3,13 @@
  * lgPassthrough.ts: Serving an LG Channels channel in passthrough mode: an HLS redirect, or an FFmpeg copy to MPEG-TS.
  */
 
-import { LG_PASSTHROUGH_USER_AGENT, absolutizeHlsPlaylist, fetchLgPlaylist, resolveLgRelayUrl, resolveLgStreamUrl } from "../../providers/lgchannels/passthrough.ts";
+import { LG_PASSTHROUGH_USER_AGENT, absolutizeHlsPlaylist, fetchLgPlaylist, resolveLgStreamUrl } from "../../providers/lgchannels/passthrough.ts";
 import { LOG, formatError, resolveNetworkFFmpegPath, spawnFFmpegWithArgs } from "../../utils/index.ts";
 import type { Request, Response } from "express";
 import type { Nullable } from "../../types/index.ts";
 import type { TuneSources } from "./hls.ts";
 import { lgChannelIdForChannel } from "../../providers/lgchannels/address.ts";
+import { pumpHls } from "./hlsPump.ts";
 import { systemClock } from "homebridge-plugin-utils";
 
 /* In passthrough mode (Settings > LG Channels Mode), a request for a channel whose first source is on LG Channels never reaches Chrome. An HLS request is
@@ -71,18 +72,16 @@ export async function redirectToLgStream(channelName: string, chId: string, res:
 }
 
 /**
- * Builds FFmpeg's arguments for copying an HLS stream to MPEG-TS on stdout. The output flags match the capture path's MPEG-TS remuxer, so an HDHomeRun client
- * sees the same stream shape either way.
- * @param url - The HLS address to read.
+ * Builds FFmpeg's arguments for remuxing the segments mCast feeds it on stdin to MPEG-TS on stdout, with no re-encode. The output flags match the capture path's
+ * MPEG-TS remuxer, so an HDHomeRun client sees the same stream shape either way.
  * @returns The argv, excluding the binary.
  */
-export function buildLgRelayArgs(url: string): string[] {
+export function buildLgRelayArgs(): string[] {
 
   return [
     "-hide_banner", "-nostats", "-loglevel", "warning",
     "-fflags", "+discardcorrupt+genpts",
-    "-user_agent", LG_PASSTHROUGH_USER_AGENT,
-    "-i", url,
+    "-i", "pipe:0",
     "-map", "0:v:0?", "-map", "0:a:0?",
     "-c", "copy",
     "-f", "mpegts",
@@ -120,9 +119,7 @@ export async function relayLgStreamAsMpegTs(channelName: string, chId: string, r
     return true;
   }
 
-  const relayUrl = await resolveLgRelayUrl(streamUrl);
-
-  LOG.info("LG Channels passthrough: relaying LG's stream for %s to an MPEG-TS client with %s, from %s.", channelName, ffmpegBin, new URL(relayUrl).host);
+  LOG.info("LG Channels passthrough: relaying LG's stream for %s to an MPEG-TS client with %s, from %s.", channelName, ffmpegBin, new URL(streamUrl).host);
 
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "close");
@@ -130,14 +127,16 @@ export async function relayLgStreamAsMpegTs(channelName: string, chId: string, r
   res.setHeader("transferMode.dlna.org", "Streaming");
   res.flushHeaders();
 
+  const stop = new AbortController();
   const relay = spawnFFmpegWithArgs({
 
-    args: buildLgRelayArgs(relayUrl),
+    args: buildLgRelayArgs(),
     ffmpegBin,
     label: "LG Channels relay",
     onError: (error: Error): void => {
 
       LOG.warn("LG Channels passthrough for %s stopped: %s.", channelName, formatError(error));
+      stop.abort();
       res.end();
     }
   });
@@ -145,7 +144,6 @@ export async function relayLgStreamAsMpegTs(channelName: string, chId: string, r
   const startedAt = systemClock.now();
   let firstData = true;
 
-  relay.stdin.end();
   relay.stdout.on("data", () => {
 
     if(firstData) {
@@ -168,8 +166,26 @@ export async function relayLgStreamAsMpegTs(channelName: string, chId: string, r
     }
   });
 
-  // The client hanging up ends the copy.
-  res.on("close", () => relay.kill());
+  // A write to FFmpeg after it exits is not worth a crash.
+  relay.stdin.on("error", (error: Error) => LOG.debug("streaming:ffmpeg", "LG Channels relay input for %s: %s.", channelName, formatError(error)));
+
+  // The client hanging up ends the copy and the downloads.
+  res.on("close", () => {
+
+    stop.abort();
+    relay.kill();
+  });
+
+  // mCast reads LG's playlist and segments itself and feeds them to FFmpeg, whose own HLS reader refuses LG's streams.
+  void pumpHls(relay.stdin, { label: channelName, signal: stop.signal, url: streamUrl, userAgent: LG_PASSTHROUGH_USER_AGENT }).then((reason) => {
+
+    if(reason !== "aborted") {
+
+      LOG.warn("LG Channels passthrough for %s ended: the stream %s.", channelName, (reason === "ended") ? "finished" : "could not be read");
+    }
+
+    relay.stdin.end();
+  });
 
   return true;
 }
