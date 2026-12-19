@@ -122,7 +122,7 @@ each channel by its link, and jumps to the live point, since Philo otherwise sta
 
 ## Dedicated-screen tuners
 
-Set `MANORCAST_TUNERS` in `.env` to the number of streams you want to capture on dedicated screens (1 to 8, default 0 = off). Each tuner gets:
+Set the number of streams you want to capture on dedicated screens under **Settings > Streams > Dedicated Tuners** (1 to 8, default 0 = off); changes apply live. (`MANORCAST_TUNERS` in the container environment also sets it, but then locks the setting.) Each tuner gets:
 
 - its own virtual display (Xvfb `:70`, `:71` and so on), sized exactly to the quality preset;
 - its own Chrome, with the capture extension and a profile in `tuners/tuner-N` inside the data folder;
